@@ -1,0 +1,52 @@
+/* =========================================================
+   MockMate AI — THEME VARIABLES
+   Dark is the present look and the default (:root values).
+   Light re-themes the whole app white via [data-theme="light"].
+   Pages use these variables for page backgrounds, cards,
+   text and borders; accent colours (purple/pink gradients,
+   white text on them) stay the same in both themes.
+   ========================================================= */
+
+:root,
+:root[data-theme="dark"] {
+  --bg: #080510;
+  --bg-soft: #0f0a1b;
+  --bg-card: #120d20;
+  --surface: rgba(255, 255, 255, 0.035);
+  --surface-2: rgba(255, 255, 255, 0.06);
+  --surface-3: rgba(255, 255, 255, 0.09);
+  --text: #ffffff;
+  --text-soft: rgba(255, 255, 255, 0.6);
+  --text-muted: rgba(255, 255, 255, 0.42);
+  --text-faint: rgba(255, 255, 255, 0.3);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --on-accent: #ffffff;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f6f4fb;
+  --bg-soft: #ffffff;
+  --bg-card: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f1ecf8;
+  --surface-3: #e9e1f5;
+  --text: #211b35;
+  --text-soft: #5d5468;
+  --text-muted: #8a8194;
+  --text-faint: #a49cac;
+  --border: #e5ddf0;
+  --border-strong: #d5c9e8;
+  --on-accent: #ffffff;
+  color-scheme: light;
+}
+
+/* The app shell follows the theme even on pages whose own
+   stylesheet still hard-codes a background. */
+html,
+body,
+#root {
+  background: var(--bg);
+  color: var(--text);
+}
