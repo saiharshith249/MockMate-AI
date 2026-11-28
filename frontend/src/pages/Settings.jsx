@@ -37,7 +37,7 @@ function Settings() {
         <div className="nav-section">
           <p className="nav-title">WORKSPACE</p>
 
-          <button className="nav-item" onClick={() => navigate("/")}>
+          <button className="nav-item" onClick={() => navigate("/dashboard")}>
             <span className="nav-icon">⌂</span>
             <span>Dashboard</span>
           </button>
@@ -127,7 +127,7 @@ function Settings() {
           <button
             type="button"
             className="settings-back"
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/dashboard")}
           >
             ← Dashboard
           </button>

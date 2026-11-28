@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
+import "./Login.css";
 
 function Register() {
   const navigate = useNavigate();
@@ -18,7 +19,7 @@ function Register() {
   // Already logged in: go straight to the dashboard.
   useEffect(() => {
     if (session) {
-      navigate("/", { replace: true });
+      navigate("/dashboard", { replace: true });
     }
   }, [session, navigate]);
 
@@ -69,7 +70,7 @@ function Register() {
       // off), go to the dashboard. Otherwise the account needs email
       // verification first — say so and point at the login page.
       if (data.session) {
-        navigate("/", { replace: true });
+        navigate("/dashboard", { replace: true });
         return;
       }
 
@@ -90,78 +91,128 @@ function Register() {
   };
 
   return (
-    <div>
-      <h1>MockMate AI</h1>
+    <div className="auth-page">
+      <div className="auth-orb auth-orb-one" />
+      <div className="auth-orb auth-orb-two" />
 
-      <h2>Create Account</h2>
+      {/* Brand panel */}
+      <aside className="auth-brand-panel">
+        <Link to="/" className="auth-brand">
+          <span className="auth-brand-mark">M</span>
+          <span className="auth-brand-name">
+            MockMate <span>AI</span>
+          </span>
+        </Link>
 
-      <form onSubmit={handleRegister}>
-        <div>
-          <label>Full Name</label>
-          <br />
+        <div className="auth-brand-copy">
+          <h1>
+            Your interview prep starts{" "}
+            <span className="auth-gradient-text">here.</span>
+          </h1>
 
-          <input
-            type="text"
-            placeholder="Enter your full name"
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-          />
+          <p>
+            Create a free account and get your first AI mock interview,
+            resume ATS check and career matches in minutes.
+          </p>
+
+          <ul className="auth-points">
+            <li>
+              <span className="auth-point-check">✓</span>
+              Free to start — no card required
+            </li>
+            <li>
+              <span className="auth-point-check">✓</span>
+              AI mock interviews with voice &amp; eye-contact tracking
+            </li>
+            <li>
+              <span className="auth-point-check">✓</span>
+              Resume ATS score with clear fixes
+            </li>
+          </ul>
         </div>
 
-        <br />
+        <p className="auth-brand-foot">
+          Built for students &amp; freshers.
+        </p>
+      </aside>
 
-        <div>
-          <label>Email</label>
-          <br />
+      {/* Form panel */}
+      <main className="auth-form-panel">
+        <div className="auth-form-card">
+          <Link to="/" className="auth-back-link">
+            ← Back to home
+          </Link>
 
-          <input
-            type="email"
-            placeholder="Enter your email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
+          <h2>Create your account</h2>
+          <p className="auth-form-sub">
+            Free forever for your first interviews.
+          </p>
+
+          <form onSubmit={handleRegister} className="auth-form">
+            <label className="auth-field">
+              <span>Full name</span>
+              <input
+                type="text"
+                placeholder="Enter your full name"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                autoComplete="name"
+              />
+            </label>
+
+            <label className="auth-field">
+              <span>Email</span>
+              <input
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+              />
+            </label>
+
+            <label className="auth-field">
+              <span>Password</span>
+              <input
+                type="password"
+                placeholder="Create a password (min. 6 characters)"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="new-password"
+              />
+            </label>
+
+            <label className="auth-field">
+              <span>Confirm password</span>
+              <input
+                type="password"
+                placeholder="Confirm your password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                autoComplete="new-password"
+              />
+            </label>
+
+            {message && (
+              <p className="auth-message" role="alert">
+                {message}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="auth-submit"
+              disabled={loading}
+            >
+              {loading ? "Creating account..." : "Create account"}
+            </button>
+          </form>
+
+          <p className="auth-switch">
+            Already have an account? <Link to="/login">Log in</Link>
+          </p>
         </div>
-
-        <br />
-
-        <div>
-          <label>Password</label>
-          <br />
-
-          <input
-            type="password"
-            placeholder="Enter password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </div>
-
-        <br />
-
-        <div>
-          <label>Confirm Password</label>
-          <br />
-
-          <input
-            type="password"
-            placeholder="Confirm password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-          />
-        </div>
-
-        <br />
-
-        <button type="submit" disabled={loading}>
-          {loading ? "Creating Account..." : "Register"}
-        </button>
-      </form>
-
-      {message && <p>{message}</p>}
-
-      <p>
-        Already have an account? <Link to="/login">Log in</Link>
-      </p>
+      </main>
     </div>
   );
 }

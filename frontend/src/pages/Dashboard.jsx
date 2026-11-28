@@ -325,7 +325,10 @@ function Dashboard() {
             </span>
           </button>
 
-          <button className="nav-item">
+          <button
+            className="nav-item"
+            onClick={() => navigate("/resume")}
+          >
             <span className="nav-icon">
               ▣
             </span>

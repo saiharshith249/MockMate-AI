@@ -14,7 +14,7 @@ function InterviewReport() {
           <h1>No Interview Report Found</h1>
           <p>Please complete an interview first.</p>
 
-          <button onClick={() => navigate("/")}>
+          <button onClick={() => navigate("/dashboard")}>
             Go to Dashboard
           </button>
         </div>
@@ -428,7 +428,7 @@ function InterviewReport() {
 
             <button
               className="dashboard-btn"
-              onClick={() => navigate("/")}
+              onClick={() => navigate("/dashboard")}
             >
               Dashboard
             </button>
@@ -1195,7 +1195,7 @@ function InterviewReport() {
 
           <button
             className="secondary-btn"
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/dashboard")}
           >
             Back to Dashboard
           </button>

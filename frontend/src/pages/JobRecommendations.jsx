@@ -184,7 +184,7 @@ function JobRecommendations() {
         <div className="nav-section">
           <p className="nav-title">WORKSPACE</p>
 
-          <button className="nav-item" onClick={() => navigate("/")}>
+          <button className="nav-item" onClick={() => navigate("/dashboard")}>
             <span className="nav-icon">⌂</span>
             <span>Dashboard</span>
           </button>
@@ -280,7 +280,7 @@ function JobRecommendations() {
           <button
             type="button"
             className="jobs-back"
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/dashboard")}
           >
             ← Dashboard
           </button>

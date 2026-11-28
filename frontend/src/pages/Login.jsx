@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
+import "./Login.css";
 
 function Login() {
   const navigate = useNavigate();
@@ -16,7 +17,7 @@ function Login() {
   // Already logged in: go straight to the dashboard.
   useEffect(() => {
     if (session) {
-      navigate("/", { replace: true });
+      navigate("/dashboard", { replace: true });
     }
   }, [session, navigate]);
 
@@ -45,10 +46,10 @@ function Login() {
       }
 
       if (data?.session) {
-        navigate("/", { replace: true });
+        navigate("/dashboard", { replace: true });
       } else {
         setMessage("Login successful! Redirecting…");
-        navigate("/", { replace: true });
+        navigate("/dashboard", { replace: true });
       }
     } catch (error) {
       console.error("Login error:", error);
@@ -59,51 +60,107 @@ function Login() {
   };
 
   return (
-    <div>
-      <h1>MockMate AI</h1>
+    <div className="auth-page">
+      <div className="auth-orb auth-orb-one" />
+      <div className="auth-orb auth-orb-two" />
 
-      <h2>Login</h2>
+      {/* Brand panel */}
+      <aside className="auth-brand-panel">
+        <Link to="/" className="auth-brand">
+          <span className="auth-brand-mark">M</span>
+          <span className="auth-brand-name">
+            MockMate <span>AI</span>
+          </span>
+        </Link>
 
-      <form onSubmit={handleLogin}>
-        <div>
-          <label>Email</label>
-          <br />
+        <div className="auth-brand-copy">
+          <h1>
+            Practice interviews with AI.{" "}
+            <span className="auth-gradient-text">Walk in ready.</span>
+          </h1>
 
-          <input
-            type="email"
-            placeholder="Enter your email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
+          <p>
+            Real interview questions, honest AI scoring, resume checks and
+            career matches — all in one place.
+          </p>
+
+          <ul className="auth-points">
+            <li>
+              <span className="auth-point-check">✓</span>
+              AI mock interviews with voice &amp; eye-contact tracking
+            </li>
+            <li>
+              <span className="auth-point-check">✓</span>
+              Resume ATS score with clear fixes
+            </li>
+            <li>
+              <span className="auth-point-check">✓</span>
+              Skill gaps &amp; job recommendations after every interview
+            </li>
+          </ul>
         </div>
 
-        <br />
+        <p className="auth-brand-foot">
+          Built for students &amp; freshers.
+        </p>
+      </aside>
 
-        <div>
-          <label>Password</label>
-          <br />
+      {/* Form panel */}
+      <main className="auth-form-panel">
+        <div className="auth-form-card">
+          <Link to="/" className="auth-back-link">
+            ← Back to home
+          </Link>
 
-          <input
-            type="password"
-            placeholder="Enter your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+          <h2>Welcome back</h2>
+          <p className="auth-form-sub">
+            Log in to continue your interview prep.
+          </p>
+
+          <form onSubmit={handleLogin} className="auth-form">
+            <label className="auth-field">
+              <span>Email</span>
+              <input
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+              />
+            </label>
+
+            <label className="auth-field">
+              <span>Password</span>
+              <input
+                type="password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+              />
+            </label>
+
+            {message && (
+              <p className="auth-message" role="alert">
+                {message}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="auth-submit"
+              disabled={loading}
+            >
+              {loading ? "Logging in..." : "Log in"}
+            </button>
+          </form>
+
+          <p className="auth-switch">
+            New to MockMate AI?{" "}
+            <Link to="/register">Create an account</Link>
+          </p>
         </div>
-
-        <br />
-
-        <button type="submit" disabled={loading}>
-          {loading ? "Logging in..." : "Login"}
-        </button>
-      </form>
-
-      {message && <p>{message}</p>}
-
-      <p>
-        New to MockMate AI?{" "}
-        <Link to="/register">Create an account</Link>
-      </p>
+      </main>
     </div>
   );
 }

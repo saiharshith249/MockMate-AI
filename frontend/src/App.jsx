@@ -1,12 +1,14 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import { AuthProvider, useAuth } from "./lib/auth";
+import Landing from "./pages/Landing";
 import Dashboard from "./pages/Dashboard";
 import InterviewSetup from "./pages/InterviewSetup";
-import Interview from "./pages/Interview";
 import InterviewCheck from "./pages/InterviewCheck";
+import Interview from "./pages/Interview";
 import InterviewReport from "./pages/InterviewReport";
 import JobRecommendations from "./pages/JobRecommendations";
+import Resume from "./pages/Resume";
 import Settings from "./pages/Settings";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -47,11 +49,14 @@ function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          {/* Public landing page */}
+          <Route path="/" element={<Landing />} />
+
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
           <Route
-            path="/"
+            path="/dashboard"
             element={
               <ProtectedRoute>
                 <Dashboard />
@@ -91,6 +96,15 @@ function App() {
             element={
               <ProtectedRoute>
                 <InterviewReport />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/resume"
+            element={
+              <ProtectedRoute>
+                <Resume />
               </ProtectedRoute>
             }
           />
