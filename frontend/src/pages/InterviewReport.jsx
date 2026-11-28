@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
+import AppLayout from "../components/AppLayout";
 import "./InterviewReport.css";
 
 function InterviewReport() {
@@ -9,16 +10,22 @@ function InterviewReport() {
 
   if (!report) {
     return (
-      <div className="report-page">
-        <div className="report-empty">
-          <h1>No Interview Report Found</h1>
-          <p>Please complete an interview first.</p>
+      <AppLayout
+        active="performance"
+        title="Interview Report"
+        subtitle="Your performance breakdown for the last interview."
+      >
+        <div className="report-page">
+          <div className="report-empty">
+            <h1>No Interview Report Found</h1>
+            <p>Please complete an interview first.</p>
 
-          <button onClick={() => navigate("/dashboard")}>
-            Go to Dashboard
-          </button>
+            <button onClick={() => navigate("/dashboard")}>
+              Go to Dashboard
+            </button>
+          </div>
         </div>
-      </div>
+      </AppLayout>
     );
   }
 
@@ -114,14 +121,16 @@ function InterviewReport() {
   const avgWpm = avgNumber((ev) =>
     pick(speechOf(ev), ["words_per_minute", "wpm", "speaking_rate"])
   );
-  const avgFluency = avgNumber((ev) =>
-    pick(speechOf(ev), ["fluency", "fluency_score"])
+  const avgFluency = toTenOrNull(
+    avgNumber((ev) => pick(speechOf(ev), ["fluency", "fluency_score"]))
   );
   const avgFillers = avgNumber((ev) =>
     pick(speechOf(ev), ["fillers", "filler_words", "filler_count"])
   );
-  const avgSimilarity = avgNumber((ev) =>
-    pick(nlpOf(ev), ["similarity", "semantic_similarity", "similarity_score"])
+  const avgSimilarity = toTenOrNull(
+    avgNumber((ev) =>
+      pick(nlpOf(ev), ["similarity", "semantic_similarity", "similarity_score"])
+    )
   );
   const hasSpeechData =
     avgWpm !== null || avgFluency !== null || avgFillers !== null;
@@ -234,15 +243,24 @@ function InterviewReport() {
     return Math.max(0, Math.min(100, score));
   };
 
-  const getTenScore = (value) => {
+  // Category scores are 0-10, but the evaluator sometimes returns
+  // 0-100 values (e.g. 82.5) — that is how "82.5/10" appeared in
+  // the report cards. Anything above 10 is on the 0-100 scale and
+  // is divided by 10; the result is one decimal, clamped to 0-10.
+  const toTen = (value) => {
     const score = Number(value);
 
     if (Number.isNaN(score)) {
       return 0;
     }
 
-    return Math.max(0, Math.min(10, score));
+    const normalized = score > 10 ? score / 10 : score;
+
+    return Math.max(0, Math.min(10, Math.round(normalized * 10) / 10));
   };
+
+  const toTenOrNull = (value) =>
+    value === null || value === undefined ? null : toTen(value);
 
   const average = (key) => {
     if (evaluations.length === 0) {
@@ -250,10 +268,10 @@ function InterviewReport() {
     }
 
     const total = evaluations.reduce((sum, item) => {
-      return sum + getTenScore(item?.[key]);
+      return sum + toTen(item?.[key]);
     }, 0);
 
-    return Math.round(total / evaluations.length);
+    return Math.round((total / evaluations.length) * 10) / 10;
   };
 
   const overallScore =
@@ -384,8 +402,13 @@ function InterviewReport() {
   };
 
   return (
-    <div className="report-page">
-      <div className="report-container">
+    <AppLayout
+      active="performance"
+      title="Interview Report"
+      subtitle="Review your performance and understand what to improve."
+    >
+      <div className="report-page">
+        <div className="report-container">
 
         {/* =========================
             HEADER
@@ -426,12 +449,6 @@ function InterviewReport() {
               Download report
             </button>
 
-            <button
-              className="dashboard-btn"
-              onClick={() => navigate("/dashboard")}
-            >
-              Dashboard
-            </button>
           </div>
         </div>
 
@@ -1023,7 +1040,7 @@ function InterviewReport() {
                         </span>
 
                         <strong>
-                          {evaluation?.technical_correctness || 0}
+                          {toTen(evaluation?.technical_correctness)}
                           /10
                         </strong>
                       </div>
@@ -1034,7 +1051,7 @@ function InterviewReport() {
                         </span>
 
                         <strong>
-                          {evaluation?.relevance || 0}
+                          {toTen(evaluation?.relevance)}
                           /10
                         </strong>
                       </div>
@@ -1045,7 +1062,7 @@ function InterviewReport() {
                         </span>
 
                         <strong>
-                          {evaluation?.completeness || 0}
+                          {toTen(evaluation?.completeness)}
                           /10
                         </strong>
                       </div>
@@ -1056,7 +1073,7 @@ function InterviewReport() {
                         </span>
 
                         <strong>
-                          {evaluation?.communication || 0}
+                          {toTen(evaluation?.communication)}
                           /10
                         </strong>
                       </div>
@@ -1126,7 +1143,7 @@ function InterviewReport() {
                           {fluency !== undefined && (
                             <div>
                               <span>Fluency</span>
-                              <strong>{fluency}/10</strong>
+                              <strong>{toTen(fluency)}/10</strong>
                             </div>
                           )}
                           {fillers !== undefined && (
@@ -1138,7 +1155,7 @@ function InterviewReport() {
                           {similarity !== undefined && (
                             <div>
                               <span>Similarity</span>
-                              <strong>{similarity}/10</strong>
+                              <strong>{toTen(similarity)}/10</strong>
                             </div>
                           )}
                           {keywords.length > 0 && (
@@ -1224,9 +1241,9 @@ function InterviewReport() {
           </button>
 
         </div>
-
+        </div>
       </div>
-    </div>
+    </AppLayout>
   );
 }
 

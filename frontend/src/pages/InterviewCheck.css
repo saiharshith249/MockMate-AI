@@ -446,6 +446,19 @@
   white-space: nowrap;
 }
 
+/* Computed states: green only when every check passed. */
+.check-ready-badge.checking {
+  color: #c4b5fd;
+  background: rgba(168, 85, 247, 0.12);
+  border-color: rgba(168, 85, 247, 0.35);
+}
+
+.check-ready-badge.attention {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
 /* =========================================================
    CHECK ITEMS
    ========================================================= */

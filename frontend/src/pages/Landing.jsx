@@ -83,26 +83,22 @@ function Landing() {
           <a href="#resume">Resume Check</a>
         </nav>
 
+        {/* Log in / Sign up are always visible — even for a signed-in
+            visitor, so the auth options are never missing. */}
         <div className="landing-nav-actions">
-          {session ? (
+          <Link to="/login" className="landing-btn landing-btn-ghost">
+            Log in
+          </Link>
+          <Link to="/register" className="landing-btn landing-btn-primary">
+            Sign up
+          </Link>
+          {session && (
             <button
-              className="landing-btn landing-btn-primary"
+              className="landing-btn landing-btn-outline"
               onClick={() => navigate("/dashboard")}
             >
               Open Dashboard →
             </button>
-          ) : (
-            <>
-              <Link to="/login" className="landing-btn landing-btn-ghost">
-                Log in
-              </Link>
-              <button
-                className="landing-btn landing-btn-primary"
-                onClick={primaryAction}
-              >
-                Get started free
-              </button>
-            </>
           )}
         </div>
       </header>
@@ -156,14 +152,15 @@ function Landing() {
                 className="landing-hero-image"
               />
 
+              {/* Feature labels only — no invented scores. */}
               <div className="landing-float-chip landing-chip-score">
-                <span className="landing-chip-label">ATS Score</span>
-                <strong>86 / 100</strong>
+                <span className="landing-chip-label">Resume ATS check</span>
+                <strong>Instant score</strong>
               </div>
 
               <div className="landing-float-chip landing-chip-eye">
                 <span className="landing-chip-label">Eye contact</span>
-                <strong>92% steady</strong>
+                <strong>Tracked live</strong>
               </div>
             </div>
           </div>
@@ -229,6 +226,44 @@ function Landing() {
           >
             Check my resume →
           </button>
+        </section>
+
+        {/* Auth CTA — log in / sign up, always visible */}
+        <section className="landing-auth-band">
+          <span className="landing-eyebrow">GET STARTED</span>
+          <h2>
+            Ready to practise?{" "}
+            <span className="landing-gradient-text">
+              Create your free account.
+            </span>
+          </h2>
+          <p>
+            Sign up in seconds, upload your resume and take your first AI
+            mock interview. Already have an account? Log in to continue
+            where you left off.
+          </p>
+          <div className="landing-auth-actions">
+            <Link
+              to="/register"
+              className="landing-btn landing-btn-primary landing-btn-large"
+            >
+              Sign up free →
+            </Link>
+            <Link
+              to="/login"
+              className="landing-btn landing-btn-outline landing-btn-large"
+            >
+              Log in
+            </Link>
+            {session && (
+              <button
+                className="landing-btn landing-btn-outline landing-btn-large"
+                onClick={() => navigate("/dashboard")}
+              >
+                Open Dashboard →
+              </button>
+            )}
+          </div>
         </section>
       </main>
 

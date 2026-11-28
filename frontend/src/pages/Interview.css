@@ -1667,3 +1667,121 @@ html[data-theme="dark"] .question-dots span {
 html[data-theme="dark"] .speech-stats {
   color: var(--text-muted);
 }
+
+/* =========================================================
+   REDESIGN PASS — AVATAR ANIMATION, VOICE BARS,
+   QUESTION TRANSITION (Nov 2026)
+   The avatar is the interviewer photo with layered CSS
+   animation driven by the app's speech state — it is an
+   animated avatar, not a live video avatar.
+   ========================================================= */
+
+/* Gentle "breathing" on the interviewer photo at all times. */
+.ai-interviewer-image {
+  animation: avatar-breathe 4.5s ease-in-out infinite;
+  transform-origin: center 30%;
+}
+
+@keyframes avatar-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.025);
+  }
+}
+
+/* Faster, deeper breathing + a soft zoom while speaking. */
+.ai-video-card.avatar-speaking .ai-interviewer-image {
+  animation-duration: 1.8s;
+}
+
+.ai-video-card.avatar-speaking .ai-interviewer-image {
+  animation-name: avatar-breathe-speaking;
+}
+
+@keyframes avatar-breathe-speaking {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+/* Voice bars only animate while the AI is actually speaking;
+   they used to wave even when idle. */
+.voice-bars i {
+  animation: none;
+  transform: scaleY(0.6);
+}
+
+.ai-video-card.avatar-speaking .voice-bars i,
+.ai-question-bubble.question-loading .voice-bars i {
+  animation: voiceBar 0.8s ease-in-out infinite;
+}
+
+/* Listening state: the bubble's bars sit still and low. */
+.ai-video-card.avatar-listening .voice-bars i {
+  animation: none;
+  transform: scaleY(0.35);
+  opacity: 0.55;
+}
+
+/* Next-question transition: the question bubble shimmers
+   while the next question loads. */
+.ai-question-bubble.question-loading {
+  position: relative;
+  overflow: hidden;
+}
+
+.ai-question-bubble.question-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(166, 87, 255, 0.18),
+    transparent
+  );
+  animation: question-shimmer 1.1s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes question-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.ai-question-bubble.question-loading strong {
+  animation: question-text-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes question-text-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Disabled Next button: clearly busy, no hover lift. */
+.next-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.next-button:disabled:hover {
+  transform: none;
+}

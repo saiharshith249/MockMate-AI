@@ -3,12 +3,13 @@ import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
+import AppLayout from "../components/AppLayout";
 import "./Dashboard.css";
 
 
 function Dashboard() {
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
 
   // Real user from the Supabase session (ProtectedRoute guarantees
   // a session here, but fall back to "Student" if anything is off).
@@ -16,8 +17,6 @@ function Dashboard() {
     user?.user_metadata?.full_name ||
     (user?.email ? user.email.split("@")[0] : null) ||
     "Student";
-  const avatarInitial = (displayName || "S").charAt(0).toUpperCase();
-
   const [interviews, setInterviews] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [showAllHistory, setShowAllHistory] = useState(false);
@@ -47,11 +46,6 @@ function Dashboard() {
       mounted = false;
     };
   }, [user?.id]);
-
-  const handleLogout = async () => {
-    await signOut();
-    navigate("/login", { replace: true });
-  };
 
   // Real stats from saved interviews; "--" only when there are none.
   const interviewScores = interviews
@@ -282,252 +276,13 @@ function Dashboard() {
   const suggestions = extractSection("Suggestions");
 
   return (
-    <div className="dashboard">
-
-      {/* Animated background */}
-      <div className="background-orb orb-one"></div>
-      <div className="background-orb orb-two"></div>
-
-      {/* Sidebar */}
-      <aside className="sidebar">
-
-        <div className="brand">
-
-          <div className="brand-mark">
-            M
-          </div>
-
-          <div>
-            <div className="brand-name">
-              MockMate<span> AI</span>
-            </div>
-
-            <div className="brand-subtitle">
-              INTERVIEW INTELLIGENCE
-            </div>
-          </div>
-
-        </div>
-
-        <div className="nav-section">
-
-          <p className="nav-title">
-            WORKSPACE
-          </p>
-
-          <button className="nav-item active">
-            <span className="nav-icon">
-              ⌂
-            </span>
-
-            <span>
-              Dashboard
-            </span>
-          </button>
-
-          <button
-            className="nav-item"
-            onClick={() => navigate("/resume")}
-          >
-            <span className="nav-icon">
-              ▣
-            </span>
-
-            <span>
-              My Resume
-            </span>
-          </button>
-
-          <button
-            className="nav-item"
-            onClick={() => navigate("/interview-setup")}
-          >
-            <span className="nav-icon">
-              ◉
-            </span>
-
-            <span>
-              Mock Interview
-            </span>
-          </button>
-
-          <button className="nav-item">
-            <span className="nav-icon">
-              ◫
-            </span>
-
-            <span>
-              Performance
-            </span>
-          </button>
-
-          <button
-            className="nav-item"
-            onClick={() => navigate("/jobs")}
-          >
-            <span className="nav-icon">
-              💼
-            </span>
-
-            <span>
-              Job Recommendations
-            </span>
-          </button>
-
-        </div>
-
-        <div className="nav-section">
-
-          <p className="nav-title">
-            ACCOUNT
-          </p>
-
-          <button
-            className="nav-item"
-            onClick={() => navigate("/settings")}
-          >
-            <span className="nav-icon">
-              ⚙
-            </span>
-
-            <span>
-              Settings
-            </span>
-          </button>
-
-          <button className="nav-item">
-            <span className="nav-icon">
-              ?
-            </span>
-
-            <span>
-              Help Center
-            </span>
-          </button>
-
-        </div>
-
-        <div className="sidebar-footer">
-
-          <div className="upgrade-card">
-
-            <div className="upgrade-glow"></div>
-
-            <div className="upgrade-icon">
-              ✦
-            </div>
-
-            <h4>
-              AI Interview Pro
-            </h4>
-
-            <p>
-              Unlock advanced interview analytics.
-            </p>
-
-            <button>
-              Explore Pro →
-            </button>
-
-          </div>
-
-          <div className="sidebar-user">
-
-            <div className="user-avatar">
-              {avatarInitial}
-            </div>
-
-            <div>
-              <strong>
-                {displayName}
-              </strong>
-
-              <span>
-                {user?.email || "Free account"}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleLogout}
-              title="Log out"
-              style={{
-                marginLeft: "auto",
-                border: "1px solid rgba(255,255,255,0.2)",
-                borderRadius: "8px",
-                background: "transparent",
-                color: "#ffffff",
-                fontSize: "11px",
-                fontWeight: 700,
-                padding: "6px 10px",
-                cursor: "pointer",
-              }}
-            >
-              Logout
-            </button>
-
-          </div>
-
-        </div>
-
-      </aside>
-
-      {/* Main */}
+    <AppLayout
+      active="dashboard"
+      title={`Welcome back, ${displayName}`}
+      subtitle="Your next great interview starts here."
+      hideBack
+    >
       <main className="dashboard-main">
-
-        {/* Top header */}
-        <header className="topbar">
-
-          <div>
-
-            <p className="eyebrow">
-              STUDENT WORKSPACE
-            </p>
-
-            <h1>
-              Welcome back, <span>{displayName}</span>
-            </h1>
-
-            <p className="welcome-text">
-              Your next great interview starts here.
-            </p>
-
-          </div>
-
-          <div className="topbar-actions">
-
-            <button className="notification-button">
-              ♢
-              <span></span>
-            </button>
-
-            <div className="top-profile">
-
-              <div className="top-avatar">
-                {avatarInitial}
-              </div>
-
-              <div className="profile-info">
-
-                <strong>
-                  {displayName}
-                </strong>
-
-                <small>
-                  Candidate
-                </small>
-
-              </div>
-
-              <span className="chevron">
-                ⌄
-              </span>
-
-            </div>
-
-          </div>
-
-        </header>
 
         {/* Hero */}
         <section className="hero">
@@ -573,7 +328,14 @@ function Dashboard() {
 
               </button>
 
-              <button className="learn-button">
+              <button
+                className="learn-button"
+                onClick={() =>
+                  document
+                    .getElementById("next-interview")
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
+              >
 
                 How it works
 
@@ -655,11 +417,11 @@ function Dashboard() {
             <div className="floating-card card-bottom">
 
               <strong>
-                98%
+                {bestScore === null ? "—" : `${bestScore}/100`}
               </strong>
 
               <span>
-                Interview Match
+                Best interview score
               </span>
 
             </div>
@@ -937,7 +699,7 @@ function Dashboard() {
           </div>
 
           {/* Interview */}
-          <div className="glass-card interview-card">
+          <div className="glass-card interview-card" id="next-interview">
 
             <div className="section-heading">
 
@@ -1195,8 +957,10 @@ function Dashboard() {
           </div>
 
           {historyLoading ? (
-            <div className="history-empty">
-              <h4>Loading your interview history…</h4>
+            <div style={{ padding: "10px 25px 25px" }}>
+              <div className="skeleton skeleton-line" style={{ width: "90%" }} />
+              <div className="skeleton skeleton-line" style={{ width: "75%" }} />
+              <div className="skeleton skeleton-line" style={{ width: "85%" }} />
             </div>
           ) : interviews.length === 0 ? (
             <div className="history-empty">
@@ -1274,9 +1038,8 @@ function Dashboard() {
 
         </section>
 
-      </main>
-
-    </div>
+        </main>
+    </AppLayout>
   );
 }
 

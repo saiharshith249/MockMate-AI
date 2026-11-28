@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
+import AppLayout from "../components/AppLayout";
 import api from "../services/api";
 import "./Resume.css";
 
@@ -64,8 +64,7 @@ function ScoreRing({ score }) {
 }
 
 function Resume() {
-  const navigate = useNavigate();
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const fileInputRef = useRef(null);
 
   const [resume, setResume] = useState(null);
@@ -244,44 +243,12 @@ function Resume() {
   const weaknesses = extractSection("Weaknesses");
   const suggestions = extractSection("Suggestions");
 
-  const handleSignOut = async () => {
-    await signOut();
-    navigate("/login", { replace: true });
-  };
-
   return (
-    <div className="resume-page">
-      <div className="resume-orb resume-orb-one" />
-      <div className="resume-orb resume-orb-two" />
-
-      {/* Top bar */}
-      <header className="resume-topbar">
-        <button
-          className="resume-brand"
-          onClick={() => navigate("/dashboard")}
-        >
-          <span className="resume-brand-mark">M</span>
-          <span className="resume-brand-name">
-            MockMate <span>AI</span>
-          </span>
-        </button>
-
-        <nav className="resume-topnav">
-          <button onClick={() => navigate("/dashboard")}>Dashboard</button>
-          <button onClick={() => navigate("/interview-setup")}>
-            Mock Interview
-          </button>
-          <button onClick={() => navigate("/jobs")}>
-            Job Recommendations
-          </button>
-          <button onClick={() => navigate("/settings")}>Settings</button>
-        </nav>
-
-        <button className="resume-signout" onClick={handleSignOut}>
-          Sign out
-        </button>
-      </header>
-
+    <AppLayout
+      active="resume"
+      title="My Resume"
+      subtitle="Upload your resume and get an ATS score with clear fixes."
+    >
       <main className="resume-main">
         {/* Intro */}
         <section className="resume-intro">
@@ -472,7 +439,7 @@ function Resume() {
           )}
         </section>
       </main>
-    </div>
+    </AppLayout>
   );
 }
 

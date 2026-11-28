@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import AppLayout from "../components/AppLayout";
 import "./InterviewCheck.css";
 
 function InterviewCheck() {
@@ -110,6 +111,27 @@ function InterviewCheck() {
     checkInternet();
   }, []);
 
+  // Auto-run the mic + speaker tests on entry (once), so the
+  // user does not have to click "Test" for each one. The buttons
+  // below stay as Retest. Guarded against double-runs.
+  const autoTestRef = useRef(false);
+
+  useEffect(() => {
+    if (autoTestRef.current) return;
+    autoTestRef.current = true;
+    const micTimer = setTimeout(() => {
+      testMicrophone();
+    }, 600);
+    const speakerTimer = setTimeout(() => {
+      testSpeaker();
+    }, 1400);
+    return () => {
+      clearTimeout(micTimer);
+      clearTimeout(speakerTimer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // -----------------------------
   // MICROPHONE TEST
   // -----------------------------
@@ -183,6 +205,14 @@ function InterviewCheck() {
         await audioContext.resume();
       }
 
+      if (audioContext.state === "suspended") {
+        // Autoplay policy: no sound without a tap. Keep the
+        // manual Test button as the way to play the beep.
+        await audioContext.close();
+        setSpeakerStatus("Tap Test to play a sound");
+        return;
+      }
+
       const oscillator = audioContext.createOscillator();
       const gainNode = audioContext.createGain();
 
@@ -216,43 +246,37 @@ function InterviewCheck() {
     });
   };
 
-  // -----------------------------
-  // EXIT
-  // -----------------------------
-  const handleExit = () => {
-    navigate("/interview-setup");
-  };
+  // The "Ready" badge is computed from the real check states —
+  // it used to say Ready unconditionally.
+  const allChecksReady =
+    (internetStatus === "Good connection" ||
+      internetStatus === "Connection available") &&
+    cameraStatus === "Ready" &&
+    (micStatus === "Working" || micStatus === "Microphone ready") &&
+    speakerStatus === "Working";
+  const anyCheckFailed = [
+    cameraStatus,
+    micStatus,
+    speakerStatus,
+    internetStatus,
+  ].some((status) =>
+    ["Camera unavailable", "Try again", "Not supported", "Check connection"].includes(status)
+  );
 
   return (
-    <div className="interview-check-page">
+    <AppLayout
+      active="interview"
+      title="System check"
+      subtitle="Step 2 of 3 — we check your camera, mic, speaker and connection automatically."
+      backTo="/interview-setup"
+      backLabel="← Setup"
+    >
+      <div className="interview-check-page">
 
-      {/* Background Effects */}
-      <div className="check-orb check-orb-one"></div>
-      <div className="check-orb check-orb-two"></div>
-      <div className="check-orb check-orb-three"></div>
-
-      {/* Header */}
-      <header className="check-header">
-
-        <div className="check-brand">
-          <div className="check-brand-icon">
-            AI
-          </div>
-
-          <div>
-            <h2>MockMate AI</h2>
-            <span>AI Interview Platform</span>
-          </div>
-        </div>
-
-        <button
-          className="check-exit-button"
-          onClick={handleExit}
-        >
-          Exit
-        </button>
-
-      </header>
+        {/* Background Effects */}
+        <div className="check-orb check-orb-one"></div>
+        <div className="check-orb check-orb-two"></div>
+        <div className="check-orb check-orb-three"></div>
 
       {/* Progress Steps */}
       <div className="check-progress">
@@ -344,8 +368,20 @@ function InterviewCheck() {
                 </p>
               </div>
 
-              <div className="check-ready-badge">
-                ● Ready
+              <div
+                className={`check-ready-badge ${
+                  allChecksReady
+                    ? "ready"
+                    : anyCheckFailed
+                      ? "attention"
+                      : "checking"
+                }`}
+              >
+                {allChecksReady
+                  ? "● Ready"
+                  : anyCheckFailed
+                    ? "! Needs attention"
+                    : "… Checking"}
               </div>
 
             </div>
@@ -434,7 +470,7 @@ function InterviewCheck() {
               >
                 {isMicTesting
                   ? "Listening..."
-                  : "Test"}
+                  : "Retest"}
               </button>
 
               <div
@@ -471,7 +507,7 @@ function InterviewCheck() {
                 className="test-button"
                 onClick={testSpeaker}
               >
-                Test
+                Retest
               </button>
 
               <div
@@ -505,28 +541,31 @@ function InterviewCheck() {
               </div>
 
               <p>
-                Your microphone will be used for
-                speech-to-text during the interview.
+                {isMicTesting
+                  ? "Listening… say something to test your microphone."
+                  : "Your microphone will be used for speech-to-text during the interview."}
               </p>
 
             </div>
 
-            {/* System Good */}
-            <div className="system-good">
+            {/* System Good — only when every check passed */}
+            {allChecksReady && (
+              <div className="system-good">
 
-              <div className="system-good-icon">
-                ✓
+                <div className="system-good-icon">
+                  ✓
+                </div>
+
+                <div>
+                  <strong>System looks good!</strong>
+
+                  <p>
+                    You're ready to start your interview.
+                  </p>
+                </div>
+
               </div>
-
-              <div>
-                <strong>System looks good!</strong>
-
-                <p>
-                  You're ready to start your interview.
-                </p>
-              </div>
-
-            </div>
+            )}
 
           </div>
 
@@ -658,8 +697,8 @@ function InterviewCheck() {
         </div>
 
       </main>
-
-    </div>
+      </div>
+    </AppLayout>
   );
 }
 

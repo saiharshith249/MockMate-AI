@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
-import "./Dashboard.css";
+import AppLayout from "../components/AppLayout";
 import "./JobRecommendations.css";
 
 // Same 8 domains as InterviewSetup, so the backend's skill taxonomy
@@ -21,13 +21,7 @@ const DOMAINS = [
 
 function JobRecommendations() {
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
-
-  const displayName =
-    user?.user_metadata?.full_name ||
-    (user?.email ? user.email.split("@")[0] : null) ||
-    "Student";
-  const avatarInitial = (displayName || "S").charAt(0).toUpperCase();
+  const { user } = useAuth();
 
   const [domain, setDomain] = useState("Python");
   const [resume, setResume] = useState(null);
@@ -36,11 +30,6 @@ function JobRecommendations() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
-  const handleLogout = async () => {
-    await signOut();
-    navigate("/login", { replace: true });
-  };
 
   // Latest resume (for personalised recommendations) and latest
   // interview (to pre-select its domain). Both degrade gracefully.
@@ -168,123 +157,13 @@ function JobRecommendations() {
     (result?.skills_found?.length || 0) + (result?.missing?.length || 0);
 
   return (
-    <div className="dashboard jobs-page">
-      {/* Sidebar — same as Dashboard, with Job Recommendations active */}
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-mark">M</div>
-          <div>
-            <div className="brand-name">
-              MockMate<span> AI</span>
-            </div>
-            <div className="brand-subtitle">INTERVIEW INTELLIGENCE</div>
-          </div>
-        </div>
-
-        <div className="nav-section">
-          <p className="nav-title">WORKSPACE</p>
-
-          <button className="nav-item" onClick={() => navigate("/dashboard")}>
-            <span className="nav-icon">⌂</span>
-            <span>Dashboard</span>
-          </button>
-
-          <button className="nav-item">
-            <span className="nav-icon">▣</span>
-            <span>My Resume</span>
-          </button>
-
-          <button
-            className="nav-item"
-            onClick={() => navigate("/interview-setup")}
-          >
-            <span className="nav-icon">◉</span>
-            <span>Mock Interview</span>
-          </button>
-
-          <button className="nav-item">
-            <span className="nav-icon">◫</span>
-            <span>Performance</span>
-          </button>
-
-          <button className="nav-item active">
-            <span className="nav-icon">💼</span>
-            <span>Job Recommendations</span>
-          </button>
-        </div>
-
-        <div className="nav-section">
-          <p className="nav-title">ACCOUNT</p>
-
-          <button
-            className="nav-item"
-            onClick={() => navigate("/settings")}
-          >
-            <span className="nav-icon">⚙</span>
-            <span>Settings</span>
-          </button>
-
-          <button className="nav-item">
-            <span className="nav-icon">?</span>
-            <span>Help Center</span>
-          </button>
-        </div>
-
-        <div className="sidebar-footer">
-          <div className="upgrade-card">
-            <div className="upgrade-glow"></div>
-            <div className="upgrade-icon">✦</div>
-            <h4>AI Interview Pro</h4>
-            <p>Unlock advanced interview analytics.</p>
-            <button>Explore Pro →</button>
-          </div>
-
-          <div className="sidebar-user">
-            <div className="user-avatar">{avatarInitial}</div>
-            <div>
-              <strong>{displayName}</strong>
-              <span>{user?.email || "Free account"}</span>
-            </div>
-            <button
-              type="button"
-              onClick={handleLogout}
-              title="Log out"
-              style={{
-                marginLeft: "auto",
-                border: "1px solid rgba(255,255,255,0.2)",
-                borderRadius: "8px",
-                background: "transparent",
-                color: "#ffffff",
-                fontSize: "11px",
-                fontWeight: 700,
-                padding: "6px 10px",
-                cursor: "pointer",
-              }}
-            >
-              Logout
-            </button>
-          </div>
-        </div>
-      </aside>
-
+    <AppLayout
+      active="jobs"
+      title="Job recommendations"
+      subtitle="Roles that match your skills, based on your resume and interview history."
+    >
       <main className="jobs-main">
-        <header className="jobs-header">
-          <div>
-            <p className="jobs-eyebrow">CAREER MATCHING</p>
-            <h1>Job recommendations</h1>
-            <p>
-              Roles that match your skills, based on your resume and
-              interview history.
-            </p>
-          </div>
-          <button
-            type="button"
-            className="jobs-back"
-            onClick={() => navigate("/dashboard")}
-          >
-            ← Dashboard
-          </button>
-        </header>
+
 
         {/* Context: what the recommendations are based on */}
         <section className="jobs-context">
@@ -453,7 +332,7 @@ function JobRecommendations() {
           an AI ranking.
         </p>
       </main>
-    </div>
+    </AppLayout>
   );
 }
 

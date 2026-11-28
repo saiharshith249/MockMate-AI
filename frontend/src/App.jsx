@@ -8,6 +8,7 @@ import InterviewCheck from "./pages/InterviewCheck";
 import Interview from "./pages/Interview";
 import InterviewReport from "./pages/InterviewReport";
 import JobRecommendations from "./pages/JobRecommendations";
+import Performance from "./pages/Performance";
 import Resume from "./pages/Resume";
 import Settings from "./pages/Settings";
 import Login from "./pages/Login";
@@ -25,13 +26,19 @@ function ProtectedRoute({ children }) {
         style={{
           minHeight: "100vh",
           display: "flex",
+          flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
+          gap: "16px",
           background: "#07060b",
           color: "#ffffff",
           fontFamily: "system-ui, sans-serif",
         }}
       >
+        <span
+          className="btn-spinner"
+          style={{ width: "26px", height: "26px" }}
+        />
         Loading…
       </div>
     );
@@ -96,6 +103,15 @@ function App() {
             element={
               <ProtectedRoute>
                 <InterviewReport />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/performance"
+            element={
+              <ProtectedRoute>
+                <Performance />
               </ProtectedRoute>
             }
           />

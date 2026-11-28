@@ -1,5 +1,7 @@
 import os
 
+from typing import Optional
+
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, UploadFile, Form
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,6 +13,7 @@ from resume_analyzer import analyze_resume
 from interview_generator import generate_interview_questions
 from supabase_client import supabase
 from analysis_router import router as analysis_router
+from interview_detail import router as interview_detail_router
 
 
 # ============================================================
@@ -64,6 +67,11 @@ app.add_middleware(
 # ============================================================
 
 app.include_router(analysis_router)
+
+# Single-interview detail (GET /api/interviews/{id}) for the
+# Performance page's "View report". Registered after the list
+# endpoint so /api/interviews still resolves to the list.
+app.include_router(interview_detail_router)
 
 
 # ============================================================
@@ -342,7 +350,15 @@ async def analyze_resume_endpoint(
 @app.post("/api/interview/questions")
 async def generate_questions(
     domain: str = Form(...),
-    difficulty: str = Form(...)
+    difficulty: str = Form(...),
+    # Optional: the caller's Supabase auth user id. When supplied,
+    # question-set rotation is per-user; when omitted (the current
+    # frontend sends only domain/difficulty) rotation falls back to
+    # a shared "anonymous" key, which still cycles the sets across
+    # interviews. Optional: explicit set index 0-2, for testing or a
+    # future frontend control; when omitted the backend rotates.
+    user_id: Optional[str] = Form(None),
+    set_index: Optional[int] = Form(None),
 ):
 
     try:
@@ -355,7 +371,9 @@ async def generate_questions(
 
         questions = generate_interview_questions(
             domain=domain,
-            difficulty=difficulty
+            difficulty=difficulty,
+            user_id=user_id,
+            set_index=set_index,
         )
 
         print("Questions generated:", len(questions))

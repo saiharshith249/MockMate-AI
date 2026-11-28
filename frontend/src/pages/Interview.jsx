@@ -6,6 +6,8 @@ import {
   loadFaceLandmarker,
   detectEyeContact,
 } from "../services/visual";
+import AppLayout from "../components/AppLayout";
+import { HERO_IMAGE } from "../assets/heroImage";
 import "./Interview.css";
 
 function Interview() {
@@ -39,6 +41,10 @@ function Interview() {
   const [isListening, setIsListening] = useState(false);
 
   const [isSpeaking, setIsSpeaking] = useState(false);
+
+  // True while a Next-Question transition is in flight
+  // (answer evaluation + adaptive next-question call).
+  const [isAdvancing, setIsAdvancing] = useState(false);
 
   const [displayedQuestion, setDisplayedQuestion] = useState("");
 
@@ -77,6 +83,7 @@ function Interview() {
 const cameraStreamRef = useRef(null);
 const recognitionRef = useRef(null);
 const answerEvaluationsRef = useRef([]);
+const advancingRef = useRef(false);
 
   const fallbackTypingRef = useRef(null);
 
@@ -119,6 +126,19 @@ const answerEvaluationsRef = useRef([]);
           "difficulty",
           interviewConfig.difficulty
         );
+
+        // Send the signed-in user id so question-set rotation is
+        // strictly per-user (the backend cycles 3 sets per user).
+        // Best effort: rotation still works without it, under a
+        // shared key.
+        try {
+          const { data } = await supabase.auth.getUser();
+          if (data?.user?.id) {
+            formData.append("user_id", data.user.id);
+          }
+        } catch {
+          // No session id — rotation falls back to the shared key.
+        }
 
         const response = await api.post(
           "/api/interview/questions",
@@ -1710,6 +1730,14 @@ const endInterviewNow = () => {
 
 
  const handleNextQuestion = async () => {
+  // Guard: the transition awaits the answer evaluation and the
+  // adaptive next-question call (~1s). Without this, rapid
+  // clicks fire overlapping transitions and skip 2-3 questions.
+  if (advancingRef.current) return;
+  advancingRef.current = true;
+  setIsAdvancing(true);
+
+  try {
   const currentAnswerData = getCurrentAnswerData();
 
   // Save answer locally
@@ -1828,6 +1856,10 @@ const endInterviewNow = () => {
     (previous) =>
       previous + 1
   );
+  } finally {
+    advancingRef.current = false;
+    setIsAdvancing(false);
+  }
 };
 
   // =====================================================
@@ -2156,7 +2188,8 @@ const endInterviewNow = () => {
   // =====================================================
 
   return (
-    <div className="interview-page">
+    <AppLayout variant="room" active="interview">
+      <div className="interview-page">
 
       {/* ===============================================
           BACKGROUND
@@ -2277,44 +2310,25 @@ const endInterviewNow = () => {
 
             </div>
 
+            {/* Realistic interviewer photo (embedded data URI —
+                the /ai-interviewer.png file is not in the repo, so
+                the old <img> 404'd live and the plain "AI" box
+                showed instead). The card animates from the app's
+                speech state: glow + voice bars while speaking,
+                green pulse while listening. */}
             <img
-              src="/ai-interviewer.png"
+              src={HERO_IMAGE}
               alt="Indian female AI HR interviewer"
               className="ai-interviewer-image"
-              onError={(event) => {
-                event.currentTarget.style.display =
-                  "none";
-
-                const fallback =
-                  event.currentTarget
-                    .nextElementSibling;
-
-                if (fallback) {
-                  fallback.style.display =
-                    "flex";
-                }
-              }}
             />
-
-            <div className="ai-image-fallback">
-
-              <div className="fallback-avatar">
-                AI
-              </div>
-
-              <strong>
-                MockMate AI
-              </strong>
-
-              <span>
-                AI HR Interviewer
-              </span>
-
-            </div>
 
             {/* CURRENT AI QUESTION */}
 
-            <div className="ai-question-bubble">
+            <div
+              className={`ai-question-bubble${
+                isAdvancing ? " question-loading" : ""
+              }`}
+            >
 
               <div className="ai-question-status">
 
@@ -2337,8 +2351,10 @@ const endInterviewNow = () => {
               <strong>
                 {loadingQuestions
                   ? "Preparing..."
-                  : displayedQuestion ||
-                    currentQuestion}
+                  : isAdvancing
+                    ? "Loading your next question…"
+                    : displayedQuestion ||
+                      currentQuestion}
               </strong>
 
               <div className="voice-bars">
@@ -2365,9 +2381,6 @@ const endInterviewNow = () => {
                 HR Interviewer (AI)
               </span>
 
-              <b>
-                )))
-              </b>
 
             </div>
 
@@ -2856,7 +2869,7 @@ const endInterviewNow = () => {
           <button
             className="previous-button"
             disabled={
-              questionNumber === 1
+              questionNumber === 1 || isAdvancing
             }
             onClick={
               handlePreviousQuestion
@@ -2897,26 +2910,35 @@ const endInterviewNow = () => {
 
           <button
             className="next-button"
+            disabled={isAdvancing || loadingQuestions}
             onClick={
               handleNextQuestion
             }
           >
 
-            <span>
-              {questionNumber >=
-              questions.length
-                ? "Finish Interview"
-                : "Next Question"}
-            </span>
+            {isAdvancing ? (
+              <span>
+                <span className="btn-spinner" />
+                Loading next question…
+              </span>
+            ) : (
+              <span>
+                {questionNumber >=
+                questions.length
+                  ? "Finish Interview"
+                  : "Next Question"}
+              </span>
+            )}
 
-            →
+            {!isAdvancing && "→"}
 
           </button>
 
         </div>
 
       </main>
-    </div>
+      </div>
+    </AppLayout>
   );
 }
 
