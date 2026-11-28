@@ -3,6 +3,6 @@ uvicorn==0.34.0
 python-dotenv==1.0.1
 python-multipart==0.0.20
 pypdf==5.1.0
-supabase==2.15.0
+supabase==2.34.1  # 2.15.0 rejects the new sb_secret_ keys ("Invalid API key"); 2.34.1 accepts them (verified 2026-11-28)
 google-genai==0.8.0  # 0.3.0 was yanked (Pillow CVE); 0.8.0 is the latest 0.x with the same client.interactions API
 groq==0.20.0
