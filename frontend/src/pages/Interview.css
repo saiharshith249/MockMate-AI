@@ -8,14 +8,12 @@
   box-sizing: border-box;
 }
 
-html,
-body,
-#root {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  overflow: hidden;
-}
+/* NOTE: do NOT put overflow/height rules on html, body or #root
+   here. Vite bundles every page's CSS into one file that loads on
+   every page, so a global `html, body, #root { overflow: hidden }`
+   killed scrolling on the whole website. The interview room itself
+   stays fixed-height via .interview-page below (height: 100vh,
+   overflow: hidden), which is scoped to the room only. */
 
 body {
   font-family:

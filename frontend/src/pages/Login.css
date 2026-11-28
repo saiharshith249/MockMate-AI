@@ -12,7 +12,10 @@
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden;
+  /* Vertical overflow must stay scrollable: on short screens the
+     form is taller than the viewport. Only the decorative orbs
+     (positioned outside the box) are clipped, horizontally. */
 }
 
 .auth-orb {
