@@ -369,7 +369,10 @@ async def save_interview_endpoint(payload: InterviewSaveRequest):
             "overall_score": payload.overall_score,
             "evaluations": payload.evaluations,
             "answers": payload.answers,
-            "skill_gap": payload.skill_gap,
+            # The live interviews.skill_gap column is NOT NULL, and the
+            # interview room sends null when no skills were found in any
+            # answer — coerce it to {} so the save never fails on that.
+            "skill_gap": payload.skill_gap or {},
             "careers": payload.careers,
         }
 
