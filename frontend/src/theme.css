@@ -16,6 +16,7 @@
   --surface-2: rgba(255, 255, 255, 0.06);
   --surface-3: rgba(255, 255, 255, 0.09);
   --text: #ffffff;
+  --text-h: #ffffff;
   --text-soft: rgba(255, 255, 255, 0.6);
   --text-muted: rgba(255, 255, 255, 0.42);
   --text-faint: rgba(255, 255, 255, 0.3);
@@ -33,6 +34,7 @@
   --surface-2: #f1ecf8;
   --surface-3: #e9e1f5;
   --text: #211b35;
+  --text-h: #211b35;
   --text-soft: #5d5468;
   --text-muted: #8a8194;
   --text-faint: #a49cac;

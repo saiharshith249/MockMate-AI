@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
+import { HERO_IMAGE } from "../assets/heroImage";
 import "./Landing.css";
 
 const FEATURES = [
@@ -150,7 +151,7 @@ function Landing() {
           <div className="landing-hero-visual">
             <div className="landing-hero-card">
               <img
-                src="/ai-interviewer.png"
+                src={HERO_IMAGE}
                 alt="AI interviewer"
                 className="landing-hero-image"
               />
