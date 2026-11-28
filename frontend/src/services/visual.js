@@ -177,10 +177,54 @@ export function loadFaceLandmarker() {
   return landmarkerPromise;
 }
 
+// Bounding box of the detected face, in normalised (0-1) video
+// coords, with a small padding so the box frames the whole face.
+// Returns null when no usable landmarks are present. Used to draw
+// the eye-contact tracking box on top of the user video.
+export function computeFaceBox(landmarks) {
+  if (!Array.isArray(landmarks) || !landmarks.length) {
+    return null;
+  }
+
+  let minX = 1;
+  let minY = 1;
+  let maxX = 0;
+  let maxY = 0;
+  let count = 0;
+
+  for (const point of landmarks) {
+    if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) {
+      continue;
+    }
+    if (point.x < minX) minX = point.x;
+    if (point.y < minY) minY = point.y;
+    if (point.x > maxX) maxX = point.x;
+    if (point.y > maxY) maxY = point.y;
+    count += 1;
+  }
+
+  if (!count) return null;
+
+  const pad = 0.06;
+
+  const x = Math.max(0, minX - pad);
+  const y = Math.max(0, minY - pad);
+  const right = Math.min(1, maxX + pad);
+  const bottom = Math.min(1, maxY + pad);
+
+  return {
+    x,
+    y,
+    width: Math.max(0.05, right - x),
+    height: Math.max(0.05, bottom - y),
+  };
+}
+
 // Runs one detection pass on the camera video element.
-// Returns { eyeContact: 0-100, faceVisible: boolean }, or null when
-// the video is not ready yet / detection itself throws (caller
-// should just skip that tick, not treat it as fatal).
+// Returns { eyeContact: 0-100, faceVisible: boolean, faceBox },
+// or null when the video is not ready yet / detection itself
+// throws (caller should just skip that tick, not treat it as
+// fatal). faceBox is null when no face is in frame.
 export function detectEyeContact(video, landmarker) {
   if (!video || !landmarker) return null;
   if (video.readyState < 2) return null;
@@ -196,16 +240,17 @@ export function detectEyeContact(video, landmarker) {
 
     if (!faceLandmarks) {
       // No face in frame: not looking at the camera.
-      return { eyeContact: 0, faceVisible: false };
+      return { eyeContact: 0, faceVisible: false, faceBox: null };
     }
 
     const eyeContact = estimateEyeContact(faceLandmarks);
+    const faceBox = computeFaceBox(faceLandmarks);
 
     if (eyeContact === null) {
-      return { eyeContact: 0, faceVisible: true };
+      return { eyeContact: 0, faceVisible: true, faceBox };
     }
 
-    return { eyeContact, faceVisible: true };
+    return { eyeContact, faceVisible: true, faceBox };
   } catch (error) {
     console.warn("FaceLandmarker detection failed:", error);
     return null;

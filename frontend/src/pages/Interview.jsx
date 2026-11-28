@@ -7,7 +7,6 @@ import {
   detectEyeContact,
 } from "../services/visual";
 import AppLayout from "../components/AppLayout";
-import { HERO_IMAGE } from "../assets/heroImage";
 import "./Interview.css";
 
 function Interview() {
@@ -69,6 +68,12 @@ function Interview() {
   // "idle" | "loading" | "active" | "unavailable"
   const [eyeTrackingStatus, setEyeTrackingStatus] =
     useState("idle");
+
+  // Latest detected face box (normalised 0-1 video coords, or
+  // null when no face is in frame). Updated by the eye-tracking
+  // interval (~2x/sec, well under the 8x/sec re-render budget)
+  // and drawn as the tracking box on the user video.
+  const [faceBox, setFaceBox] = useState(null);
 
   // Seconds spent answering the current question (ticks while
   // the mic is on; kept as the final duration after stopping).
@@ -417,6 +422,15 @@ const advancingRef = useRef(false);
 
           faceVisibleRef.current =
             result.faceVisible;
+
+          // Keep the tracking box in step with the face.
+          // The user video is mirrored (scaleX(-1)), so the
+          // overlay x is flipped when it is rendered.
+          setFaceBox(
+            result.faceVisible
+              ? result.faceBox || null
+              : null
+          );
 
           history.push(result.eyeContact);
 
@@ -2310,52 +2324,213 @@ const endInterviewNow = () => {
 
             </div>
 
-            {/* Realistic interviewer photo (embedded data URI —
-                the /ai-interviewer.png file is not in the repo, so
-                the old <img> 404'd live and the plain "AI" box
-                showed instead). The card animates from the app's
-                speech state: glow + voice bars while speaking,
-                green pulse while listening. */}
-            <img
-              src={HERO_IMAGE}
-              alt="Indian female AI HR interviewer"
-              className="ai-interviewer-image"
-            />
-
-            {/* CURRENT AI QUESTION */}
-
-            <div
-              className={`ai-question-bubble${
-                isAdvancing ? " question-loading" : ""
-              }`}
-            >
-
-              <div className="ai-question-status">
-
-                <span
-                  className={
-                    isSpeaking
-                      ? "speaking-dot active"
-                      : "speaking-dot"
-                  }
-                ></span>
-
-                {isSpeaking
-                  ? "AI is speaking..."
-                  : isListening
-                    ? "Listening to you..."
-                    : "AI Interviewer"}
-
+            {/* Friendly white robot interviewer — pure CSS/SVG,
+                matching the reference: white rounded head with
+                a dark screen face, cyan happy-arch eyes and
+                smile, antenna, ear discs, rounded body and
+                arms. It animates from the app's speech state:
+                equalizer bars + bob while speaking, widened
+                eyes + head tilt + pulsing dots while listening,
+                gentle float + blinking while idle. A soft halo
+                behind it blends the white body into the dark
+                panel. The question itself lives only in the
+                question banner below — nothing is absolutely
+                positioned over the bot. */}
+            <div className="bot-stage" aria-label="AI Interviewer avatar">
+              <div className="bot-avatar-wrap">
+                <div className="bot-glow-ring" />
+                <svg
+                  className="bot-svg"
+                  viewBox="0 0 220 220"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient
+                      id="botHeadGrad"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <stop offset="0%" stopColor="#ffffff" />
+                      <stop offset="55%" stopColor="#eef1f7" />
+                      <stop offset="100%" stopColor="#d5dbe8" />
+                    </linearGradient>
+                    <linearGradient
+                      id="botBodyGrad"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <stop offset="0%" stopColor="#ffffff" />
+                      <stop offset="100%" stopColor="#dfe4ee" />
+                    </linearGradient>
+                    <linearGradient
+                      id="botScreenGrad"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <stop offset="0%" stopColor="#0a1120" />
+                      <stop offset="100%" stopColor="#1d2f4d" />
+                    </linearGradient>
+                  </defs>
+                  <ellipse
+                    className="bot-shadow"
+                    cx="110"
+                    cy="212"
+                    rx="62"
+                    ry="7"
+                  />
+                  <ellipse
+                    className="bot-arm"
+                    cx="60"
+                    cy="178"
+                    rx="9"
+                    ry="21"
+                    transform="rotate(10 60 178)"
+                  />
+                  <ellipse
+                    className="bot-arm"
+                    cx="160"
+                    cy="178"
+                    rx="9"
+                    ry="21"
+                    transform="rotate(-10 160 178)"
+                  />
+                  <path
+                    className="bot-body"
+                    d="M76 150 C90 138 130 138 144 150 C150 158 152 176 150 188 C146 202 130 208 110 208 C90 208 74 202 70 188 C68 176 70 158 76 150 Z"
+                  />
+                  <path
+                    className="bot-seam"
+                    d="M78 176 Q110 184 142 176"
+                  />
+                  <rect
+                    className="bot-neck"
+                    x="100"
+                    y="126"
+                    width="20"
+                    height="14"
+                    rx="5"
+                  />
+                  <circle
+                    className="bot-ear"
+                    cx="40"
+                    cy="80"
+                    r="10"
+                  />
+                  <circle
+                    className="bot-ear-inner"
+                    cx="40"
+                    cy="80"
+                    r="4"
+                  />
+                  <circle
+                    className="bot-ear"
+                    cx="180"
+                    cy="80"
+                    r="10"
+                  />
+                  <circle
+                    className="bot-ear-inner"
+                    cx="180"
+                    cy="80"
+                    r="4"
+                  />
+                  <rect
+                    className="bot-antenna"
+                    x="103"
+                    y="24"
+                    width="14"
+                    height="14"
+                    rx="7"
+                  />
+                  <circle
+                    className="bot-antenna-orb"
+                    cx="110"
+                    cy="20"
+                    r="5"
+                  />
+                  <rect
+                    className="bot-head"
+                    x="46"
+                    y="36"
+                    width="128"
+                    height="90"
+                    rx="32"
+                  />
+                  <ellipse
+                    className="bot-head-shine"
+                    cx="110"
+                    cy="46"
+                    rx="46"
+                    ry="9"
+                  />
+                  <rect
+                    className="bot-face"
+                    x="60"
+                    y="50"
+                    width="100"
+                    height="62"
+                    rx="22"
+                  />
+                  <g className="bot-eyes">
+                    <path
+                      className="bot-eye"
+                      d="M84 88 Q94 74 104 88"
+                    />
+                    <path
+                      className="bot-eye"
+                      d="M116 88 Q126 74 136 88"
+                    />
+                  </g>
+                  <path
+                    className="bot-smile"
+                    d="M102 101 Q110 109 118 101"
+                  />
+                  <g className="bot-talk-bars">
+                    <rect x="98" y="100" width="4" height="9" rx="2" />
+                    <rect x="106" y="97" width="4" height="13" rx="2" />
+                    <rect x="114" y="100" width="4" height="9" rx="2" />
+                  </g>
+                  <g className="bot-listen-dots">
+                    <circle cx="192" cy="56" r="3" />
+                    <circle cx="200" cy="62" r="3" />
+                    <circle cx="207" cy="70" r="3" />
+                  </g>
+                </svg>
+                <span className="bot-chip bot-chip-one">
+                  ✦ AI
+                </span>
+                <span className="bot-chip bot-chip-two">
+                  3D
+                </span>
+                <span className="bot-dot bot-dot-one" />
+                <span className="bot-dot bot-dot-two" />
               </div>
+            </div>
 
-              <strong>
-                {loadingQuestions
-                  ? "Preparing..."
-                  : isAdvancing
-                    ? "Loading your next question…"
-                    : displayedQuestion ||
-                      currentQuestion}
-              </strong>
+            {/* AI STATUS — in flow at the bottom of the card,
+                never overlapping the avatar. */}
+            <div className="ai-status-strip">
+              <span
+                className={
+                  isSpeaking
+                    ? "speaking-dot active"
+                    : "speaking-dot"
+                }
+              ></span>
+
+              <span className="ai-status-text">
+                {isSpeaking
+                  ? "AI is speaking…"
+                  : isListening
+                    ? "Listening to you…"
+                    : "AI Interviewer"}
+              </span>
 
               <div className="voice-bars">
 
@@ -2366,22 +2541,6 @@ const endInterviewNow = () => {
                 <i></i>
 
               </div>
-
-            </div>
-
-            {/* AI NAME */}
-
-            <div className="ai-name-card">
-
-              <strong>
-                Priya Sharma
-              </strong>
-
-              <span>
-                HR Interviewer (AI)
-              </span>
-
-
             </div>
 
           </div>
@@ -2419,7 +2578,15 @@ const endInterviewNow = () => {
               </div>
 
               {eyeTrackingStatus === "active" && (
-                <div className="eye-contact-badge">
+                <div
+                  className={`eye-contact-badge ${
+                    currentEyeContact >= 70
+                      ? "eye-good"
+                      : currentEyeContact >= 40
+                        ? "eye-mid"
+                        : "eye-low"
+                  }`}
+                >
                   Eye contact {currentEyeContact}%
                 </div>
               )}
@@ -2443,6 +2610,56 @@ const endInterviewNow = () => {
                 muted
                 className="candidate-video"
               />
+
+              {/* Eye-contact tracking box — drawn on the video
+                  from the MediaPipe face box. The video is
+                  mirrored (scaleX(-1)), so the x is flipped.
+                  Corner brackets + thin border only; it never
+                  covers the whole panel. */}
+              {eyeTrackingStatus === "active" &&
+                faceBox && (
+                  <div
+                    className={`face-track-box ${
+                      currentEyeContact >= 70
+                        ? "eye-good"
+                        : currentEyeContact >= 40
+                          ? "eye-mid"
+                          : "eye-low"
+                    }`}
+                    style={{
+                      left: `${
+                        (1 -
+                          (faceBox.x +
+                            faceBox.width)) *
+                        100
+                      }%`,
+                      top: `${faceBox.y * 100}%`,
+                      width: `${faceBox.width * 100}%`,
+                      height: `${faceBox.height * 100}%`,
+                    }}
+                    aria-hidden="true"
+                  >
+                    <i className="ft-corner ft-tl" />
+                    <i className="ft-corner ft-tr" />
+                    <i className="ft-corner ft-bl" />
+                    <i className="ft-corner ft-br" />
+                  </div>
+                )}
+
+              {eyeTrackingStatus === "active" &&
+                !faceBox && (
+                  <div className="face-hint">
+                    No face detected — move into frame
+                  </div>
+                )}
+
+              {eyeTrackingStatus === "active" &&
+                faceBox &&
+                currentEyeContact < 40 && (
+                  <div className="face-hint face-hint-look">
+                    👁 Look at the camera
+                  </div>
+                )}
 
               {cameraError && (
                 <div className="camera-error">
@@ -2766,22 +2983,41 @@ const endInterviewNow = () => {
                 }
                 aria-label={
                   isListening
-                    ? "Stop microphone"
-                    : "Start microphone"
+                    ? "Stop microphone — tap to stop speaking"
+                    : "Tap to speak — start your answer"
                 }
               >
+                <span
+                  className="mic-pulse-ring"
+                  aria-hidden="true"
+                />
                 🎙
               </button>
 
+              {isListening && (
+                <div
+                  className="mic-waveform"
+                  aria-hidden="true"
+                >
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                </div>
+              )}
+
               <strong>
                 {isListening
-                  ? "Listening..."
-                  : "Tap to answer"}
+                  ? "Listening… Tap to stop"
+                  : "Tap to speak"}
               </strong>
 
               <span>
                 {isListening
-                  ? "Click microphone to stop"
+                  ? "Speak now — tap the mic again to stop"
                   : "Speech-to-text • English (India)"}
               </span>
 

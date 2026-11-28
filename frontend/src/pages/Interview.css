@@ -279,16 +279,16 @@ button {
    ========================================================= */
 
 .top-interview-area {
-  flex: 0 0 39%;
+  flex: 0 0 36%;
   min-height: 0;
 
   display: grid;
   grid-template-columns:
-    minmax(260px, 0.92fr)
-    minmax(360px, 1.18fr)
-    minmax(260px, 0.92fr);
+    minmax(280px, 0.95fr)
+    minmax(360px, 1.15fr)
+    minmax(280px, 0.95fr);
 
-  gap: 10px;
+  gap: 12px;
   align-items: stretch;
 }
 
@@ -300,11 +300,14 @@ button {
    AI VIDEO — SQUARE
    ========================================================= */
 
+/* The AI card is a bot stage now (no photo): a flex column with
+   the 3D robot centred in the free space and a status strip in
+   normal flow at the bottom. Nothing is absolutely positioned
+   over the avatar, so nothing can overlap it. */
 .ai-video-card {
   position: relative;
 
   width: 100%;
-  aspect-ratio: 1 / 1;
   height: 100%;
   min-width: 0;
   min-height: 0;
@@ -317,8 +320,17 @@ button {
   border: 1px solid #ded5eb;
   border-radius: 18px;
 
-  background: #eee9f7;
+  background:
+    radial-gradient(
+      circle at 50% 28%,
+      #f6f0ff 0%,
+      #ece2fb 55%,
+      #e0d2f8 100%
+    );
   box-shadow: 0 12px 32px rgba(67, 43, 105, 0.10);
+
+  display: flex;
+  flex-direction: column;
 }
 
 .ai-interviewer-image {
@@ -624,19 +636,27 @@ button {
    CENTER DETAILS CARD
    ========================================================= */
 
+/* The middle panel sizes to its own content and centres it in
+   the row — it can never overflow the row and collide with the
+   question banner below. */
 .interview-details {
   grid-column: 2;
   grid-row: 1;
-  align-self: center;
+  align-self: stretch;
 
   width: 100%;
-  padding: 18px;
+  min-height: 0;
+  padding: 16px 18px;
 
   border: 1px solid #e5ddef;
   border-radius: 18px;
 
   background: rgba(255, 255, 255, 0.96);
   box-shadow: 0 12px 32px rgba(67, 43, 105, 0.07);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .details-header {
@@ -890,8 +910,8 @@ button {
   padding: 10px 12px;
 
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 145px;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) 224px;
+  gap: 12px;
 }
 
 .transcript-panel {
@@ -978,22 +998,25 @@ button {
    MICROPHONE
    ========================================================= */
 
+/* Tap to speak: the single most important control in the room,
+   so it is big, high-contrast and impossible to miss. */
 .microphone-area {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 12px 8px;
+  padding: 14px 10px;
 
-  border: 1px solid #eee7f4;
-  border-radius: 13px;
-  background: #fbf9ff;
+  border: 1px solid #e6d9f5;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fdfaff, #f6f0ff);
 }
 
 .main-mic {
-  width: 84px;
-  height: 84px;
+  position: relative;
+  width: 108px;
+  height: 108px;
 
   border: 6px solid #eadcff;
   border-radius: 50%;
@@ -1001,10 +1024,10 @@ button {
   background: linear-gradient(135deg, #8b42ee, #b64aff);
   color: #fff;
 
-  font-size: 38px;
+  font-size: 46px;
   cursor: pointer;
 
-  box-shadow: 0 7px 24px rgba(139, 66, 238, .28);
+  box-shadow: 0 10px 30px rgba(139, 66, 238, .32);
   transition: transform .2s ease;
 }
 
@@ -1012,12 +1035,58 @@ button {
   transform: scale(1.05);
 }
 
+/* Slow idle pulse ring so the button reads as tappable even
+   before the user has pressed it once. */
+.mic-pulse-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid rgba(139, 66, 238, 0.45);
+  animation: micPulse 2s ease-out infinite;
+  pointer-events: none;
+}
+
+.main-mic.listening .mic-pulse-ring {
+  display: none;
+}
+
+/* Live waveform while the mic is on. */
+.mic-waveform {
+  height: 20px;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.mic-waveform i {
+  width: 4px;
+  border-radius: 4px;
+  background: #22c55e;
+  animation: micWaveBar 0.7s ease-in-out infinite;
+}
+
+.mic-waveform i:nth-child(1) { height: 7px; }
+.mic-waveform i:nth-child(2) { height: 14px; animation-delay: .08s; }
+.mic-waveform i:nth-child(3) { height: 19px; animation-delay: .16s; }
+.mic-waveform i:nth-child(4) { height: 12px; animation-delay: .24s; }
+.mic-waveform i:nth-child(5) { height: 18px; animation-delay: .32s; }
+.mic-waveform i:nth-child(6) { height: 9px; animation-delay: .4s; }
+.mic-waveform i:nth-child(7) { height: 13px; animation-delay: .48s; }
+
+@keyframes micWaveBar {
+  0%, 100% { transform: scaleY(0.55); }
+  50% { transform: scaleY(1); }
+}
+
 .main-mic.listening {
   position: relative;
   animation: micListening 1s ease-in-out infinite;
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  border-color: #bbf7d0;
   box-shadow:
-    0 0 0 0 rgba(139, 66, 238, 0.35),
-    0 8px 28px rgba(139, 66, 238, 0.35);
+    0 0 0 0 rgba(34, 197, 94, 0.35),
+    0 8px 28px rgba(34, 197, 94, 0.35);
 }
 
 .main-mic.listening::before,
@@ -1070,15 +1139,18 @@ button {
 }
 
 .microphone-area strong {
-  margin-top: 10px;
+  margin-top: 12px;
   color: #30283d;
-  font-size: 13px;
+  font-size: 17px;
+  font-weight: 850;
+  letter-spacing: -0.2px;
 }
 
 .microphone-area > span {
-  margin-top: 4px;
+  margin-top: 5px;
   color: #9d95a7;
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .type-answer-button {
@@ -1782,4 +1854,435 @@ html[data-theme="dark"] .speech-stats {
 
 .next-button:disabled:hover {
   transform: none;
+}
+
+/* =========================================================
+   ROOM REDESIGN — 3D BOT AVATAR, EYE-TRACKING BOX,
+   TAP-TO-SPEAK (Dec 2026)
+   The interviewer photo is gone; the AI is a pure CSS/SVG
+   3D robot. The question bubble no longer overlaps anything
+   (the question lives only in the question banner).
+   ========================================================= */
+
+/* ---------- 3D bot avatar stage ---------- */
+
+.bot-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 8px 12px 0;
+}
+
+.bot-avatar-wrap {
+  position: relative;
+  width: min(208px, 74%);
+  aspect-ratio: 1 / 1;
+  animation: botFloat 5s ease-in-out infinite;
+}
+
+@keyframes botFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.bot-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  transition: transform 0.4s ease;
+}
+
+/* Soft halo behind the white bot so it blends into the dark
+   panel instead of looking pasted on. */
+.bot-stage::before {
+  content: "";
+  position: absolute;
+  inset: 6% 10%;
+  background: radial-gradient(
+    circle at 50% 46%,
+    rgba(139, 92, 246, 0.32),
+    rgba(34, 211, 238, 0.14) 48%,
+    transparent 72%
+  );
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+.bot-shadow { fill: rgba(0, 0, 0, 0.45); }
+
+.bot-antenna {
+  fill: #e9edf4;
+  stroke: #cfd6e4;
+  stroke-width: 1.5;
+}
+.bot-antenna-orb {
+  fill: #4de8ff;
+  filter: drop-shadow(0 0 8px rgba(77, 232, 255, 0.9));
+  animation: antennaPulse 2.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes antennaPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.65; transform: scale(0.82); }
+}
+
+.bot-ear {
+  fill: #e9edf4;
+  stroke: #cfd6e4;
+  stroke-width: 1.5;
+}
+
+.bot-ear-inner { fill: #d5dae6; }
+
+.bot-head {
+  fill: url(#botHeadGrad);
+  stroke: #cfd6e4;
+  stroke-width: 1.5;
+}
+
+.bot-head-shine {
+  fill: #ffffff;
+  opacity: 0.55;
+}
+
+.bot-face {
+  fill: url(#botScreenGrad);
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 1;
+}
+
+.bot-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: botBlink 4.6s infinite;
+  transition: transform 0.3s ease;
+}
+
+@keyframes botBlink {
+  0%, 91%, 100% { transform: scaleY(1); }
+  93.5%, 95.5% { transform: scaleY(0.08); }
+}
+
+/* Happy-arch eyes: cyan strokes with a glow. */
+.bot-eye {
+  fill: none;
+  stroke: #4de8ff;
+  stroke-width: 6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(77, 232, 255, 0.9));
+}
+
+.bot-smile {
+  fill: none;
+  stroke: #4de8ff;
+  stroke-width: 5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px rgba(77, 232, 255, 0.85));
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+/* Speaking bars: hidden until the bot speaks, then they
+   dance in place of the smile. */
+.bot-talk-bars rect {
+  fill: #4de8ff;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.2s ease;
+}
+
+/* Speaking: smile hides, equalizer bars dance, the whole bot
+   bobs gently and the purple ring pulses. */
+.ai-video-card.avatar-speaking .bot-smile {
+  opacity: 0;
+  transform: scaleY(0.4);
+}
+
+.ai-video-card.avatar-speaking .bot-talk-bars rect {
+  opacity: 1;
+  animation: botMouth 0.45s ease-in-out infinite alternate;
+}
+
+.ai-video-card.avatar-speaking .bot-talk-bars rect:nth-child(1) { animation-delay: 0s; }
+.ai-video-card.avatar-speaking .bot-talk-bars rect:nth-child(2) { animation-delay: 0.08s; }
+.ai-video-card.avatar-speaking .bot-talk-bars rect:nth-child(3) { animation-delay: 0.16s; }
+
+@keyframes botMouth {
+  from { transform: scaleY(0.45); }
+  to { transform: scaleY(1.15); }
+}
+
+.ai-video-card.avatar-speaking .bot-svg {
+  animation: botBob 0.9s ease-in-out infinite;
+}
+
+@keyframes botBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+/* Listening: eyes widen, the head tilts toward the user,
+   and three green dots pulse by the ear. */
+.ai-video-card.avatar-listening .bot-eyes {
+  transform: scale(1.12);
+}
+
+.ai-video-card.avatar-listening .bot-svg {
+  transform: rotate(-2deg);
+}
+
+.bot-listen-dots {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.bot-listen-dots circle {
+  fill: #34d399;
+  filter: drop-shadow(0 0 5px rgba(52, 211, 153, 0.9));
+}
+
+.ai-video-card.avatar-listening .bot-listen-dots {
+  opacity: 1;
+}
+
+.ai-video-card.avatar-listening .bot-listen-dots circle {
+  animation: listenDot 1s ease-in-out infinite;
+}
+
+.ai-video-card.avatar-listening .bot-listen-dots circle:nth-child(2) { animation-delay: 0.15s; }
+.ai-video-card.avatar-listening .bot-listen-dots circle:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes listenDot {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.bot-body {
+  fill: url(#botBodyGrad);
+  stroke: #cfd6e4;
+  stroke-width: 1.5;
+}
+
+.bot-arm {
+  fill: url(#botBodyGrad);
+  stroke: #cfd6e4;
+  stroke-width: 1.5;
+}
+
+.bot-seam {
+  fill: none;
+  stroke: #d3d9e5;
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.bot-neck { fill: #dfe3ec; }
+
+/* Glow ring around the bot: purple while speaking,
+   green while listening, faint while idle. */
+.bot-glow-ring {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 3px solid rgba(139, 92, 246, 0.12);
+  pointer-events: none;
+}
+
+.ai-video-card.avatar-speaking .bot-glow-ring {
+  border-color: rgba(139, 92, 246, 0.55);
+  animation: botRingPulse 1.2s ease-in-out infinite;
+}
+
+.ai-video-card.avatar-listening .bot-glow-ring {
+  border-color: rgba(34, 197, 94, 0.6);
+  animation: botRingPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes botRingPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.25);
+  }
+  50% {
+    transform: scale(1.045);
+    box-shadow: 0 0 0 10px rgba(139, 92, 246, 0);
+  }
+}
+
+/* Floating 3D chips / dots around the bot. */
+.bot-chip {
+  position: absolute;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #e5ddef;
+  color: #6d28d9;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  box-shadow: 0 6px 16px rgba(67, 43, 105, 0.18);
+  animation: botFloat 5s ease-in-out infinite;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.bot-chip-one { top: 6%; right: -4%; animation-delay: 0.6s; }
+.bot-chip-two { bottom: 14%; left: -6%; animation-delay: 1.4s; }
+
+.bot-dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #c084fc, #ec4899);
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.6);
+  animation: botFloat 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.bot-dot-one { top: 22%; left: 2%; animation-delay: 0.9s; }
+.bot-dot-two { bottom: 30%; right: 0; width: 9px; height: 9px; animation-delay: 1.8s; }
+
+/* Status strip — in flow at the bottom of the AI card. */
+.ai-status-strip {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-top: 1px solid rgba(124, 58, 237, 0.12);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.ai-status-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #4c4460;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ai-status-strip .voice-bars { margin-top: 0; }
+
+/* ---------- Eye-contact tracking box ---------- */
+
+.face-track-box {
+  position: absolute;
+  z-index: 5;
+  color: #22c55e;
+  border: 2px solid currentColor;
+  border-radius: 12px;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.25),
+    inset 0 0 28px rgba(34, 197, 94, 0.12);
+  transition:
+    left 0.3s ease,
+    top 0.3s ease,
+    width 0.3s ease,
+    height 0.3s ease,
+    color 0.3s ease;
+}
+
+.face-track-box.eye-mid {
+  color: #f59e0b;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.25),
+    inset 0 0 28px rgba(245, 158, 11, 0.12);
+}
+
+.face-track-box.eye-low {
+  color: #ef4444;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.25),
+    inset 0 0 28px rgba(239, 68, 68, 0.14);
+}
+
+.ft-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 3px solid currentColor;
+}
+
+.ft-tl { top: -3px; left: -3px; border-right: 0; border-bottom: 0; border-top-left-radius: 10px; }
+.ft-tr { top: -3px; right: -3px; border-left: 0; border-bottom: 0; border-top-right-radius: 10px; }
+.ft-bl { bottom: -3px; left: -3px; border-right: 0; border-top: 0; border-bottom-left-radius: 10px; }
+.ft-br { bottom: -3px; right: -3px; border-left: 0; border-top: 0; border-bottom-right-radius: 10px; }
+
+.face-hint {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(39, 31, 58, 0.92);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.face-hint-look {
+  background: rgba(180, 83, 9, 0.94);
+}
+
+/* Eye-contact chip colours with the score. */
+.eye-contact-badge.eye-good { background: rgba(21, 101, 52, 0.92); }
+.eye-contact-badge.eye-mid { background: rgba(146, 64, 14, 0.92); }
+.eye-contact-badge.eye-low { background: rgba(153, 27, 27, 0.92); }
+
+/* ---------- Dark theme for the new room pieces ---------- */
+
+html[data-theme="dark"] .ai-video-card {
+  background:
+    radial-gradient(
+      circle at 50% 28%,
+      #2a1d47 0%,
+      #1c1332 55%,
+      #150e26 100%
+    );
+}
+
+html[data-theme="dark"] .ai-status-strip {
+  background: rgba(255, 255, 255, 0.04);
+  border-top-color: var(--border);
+}
+
+html[data-theme="dark"] .ai-status-text {
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .bot-chip {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--border);
+  color: #c99cff;
+}
+
+html[data-theme="dark"] .microphone-area {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.05),
+    rgba(255, 255, 255, 0.02)
+  );
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .microphone-area strong {
+  color: #ffffff;
 }
