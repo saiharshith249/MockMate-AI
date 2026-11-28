@@ -56,7 +56,7 @@ const STEPS = [
 
 function Landing() {
   const navigate = useNavigate();
-  const { session } = useAuth();
+  const { session, signOut } = useAuth();
 
   const primaryAction = () => {
     navigate(session ? "/dashboard" : "/register");
@@ -83,22 +83,47 @@ function Landing() {
           <a href="#resume">Resume Check</a>
         </nav>
 
-        {/* Log in / Sign up are always visible — even for a signed-in
-            visitor, so the auth options are never missing. */}
+        {/* Signed in: show the account state (email + dashboard +
+            log out) instead of Log in / Sign up. Showing both
+            "Log in" and "Open Dashboard" at once confused visitors:
+            Log in silently bounced straight to the dashboard
+            because a session was already active. */}
         <div className="landing-nav-actions">
-          <Link to="/login" className="landing-btn landing-btn-ghost">
-            Log in
-          </Link>
-          <Link to="/register" className="landing-btn landing-btn-primary">
-            Sign up
-          </Link>
-          {session && (
-            <button
-              className="landing-btn landing-btn-outline"
-              onClick={() => navigate("/dashboard")}
-            >
-              Open Dashboard →
-            </button>
+          {session ? (
+            <>
+              <span
+                className="landing-user-chip"
+                title={session.user?.email || ""}
+              >
+                {session.user?.email || "Signed in"}
+              </span>
+              <button
+                className="landing-btn landing-btn-primary"
+                onClick={() => navigate("/dashboard")}
+              >
+                Open Dashboard →
+              </button>
+              <button
+                className="landing-btn landing-btn-ghost"
+                onClick={async () => {
+                  await signOut();
+                }}
+              >
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="landing-btn landing-btn-ghost">
+                Log in
+              </Link>
+              <Link
+                to="/register"
+                className="landing-btn landing-btn-primary"
+              >
+                Sign up
+              </Link>
+            </>
           )}
         </div>
       </header>
@@ -238,30 +263,52 @@ function Landing() {
             </span>
           </h2>
           <p>
-            Sign up in seconds, upload your resume and take your first AI
-            mock interview. Already have an account? Log in to continue
-            where you left off.
+            {session ? (
+              <>
+                You&apos;re signed in as {session.user?.email || "your account"} — pick
+                up where you left off.
+              </>
+            ) : (
+              <>
+                Sign up in seconds, upload your resume and take your first
+                AI mock interview. Already have an account? Log in to
+                continue where you left off.
+              </>
+            )}
           </p>
           <div className="landing-auth-actions">
-            <Link
-              to="/register"
-              className="landing-btn landing-btn-primary landing-btn-large"
-            >
-              Sign up free →
-            </Link>
-            <Link
-              to="/login"
-              className="landing-btn landing-btn-outline landing-btn-large"
-            >
-              Log in
-            </Link>
-            {session && (
-              <button
-                className="landing-btn landing-btn-outline landing-btn-large"
-                onClick={() => navigate("/dashboard")}
-              >
-                Open Dashboard →
-              </button>
+            {session ? (
+              <>
+                <button
+                  className="landing-btn landing-btn-primary landing-btn-large"
+                  onClick={() => navigate("/dashboard")}
+                >
+                  Open Dashboard →
+                </button>
+                <button
+                  className="landing-btn landing-btn-outline landing-btn-large"
+                  onClick={async () => {
+                    await signOut();
+                  }}
+                >
+                  Log out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/register"
+                  className="landing-btn landing-btn-primary landing-btn-large"
+                >
+                  Sign up free →
+                </Link>
+                <Link
+                  to="/login"
+                  className="landing-btn landing-btn-outline landing-btn-large"
+                >
+                  Log in
+                </Link>
+              </>
             )}
           </div>
         </section>

@@ -639,13 +639,21 @@ button {
 /* The middle panel sizes to its own content and centres it in
    the row — it can never overflow the row and collide with the
    question banner below. */
-.interview-details {
+/* Scoped to the room's grid: Dashboard.css has its own
+   .interview-details (its dashboard card) with margin-top: 30px,
+   and Vite bundles every page's CSS into one file — the
+   dashboard rule leaked into the room, pushed this card down
+   30px, shrank it, and its content spilled out of the box.
+   The two-class selector beats the dashboard rule regardless
+   of bundle order, and margin-top: 0 removes the leak. */
+.top-interview-area .interview-details {
   grid-column: 2;
   grid-row: 1;
   align-self: stretch;
 
   width: 100%;
   min-height: 0;
+  margin-top: 0;
   padding: 16px 18px;
 
   border: 1px solid #e5ddef;
@@ -1017,6 +1025,7 @@ button {
   position: relative;
   width: 108px;
   height: 108px;
+  flex-shrink: 0;
 
   border: 6px solid #eadcff;
   border-radius: 50%;
@@ -1438,6 +1447,57 @@ button {
 
   .question-dots {
     gap: 3px;
+  }
+}
+
+/* Short viewports (laptop 768px and below): the room is a fixed
+   100vh, so the middle card and the tap-to-speak column compact
+   instead of spilling out of their boxes. */
+@media (max-height: 820px) {
+  .top-interview-area .interview-details {
+    padding: 12px 16px;
+  }
+
+  .progress-info {
+    margin-top: 10px;
+  }
+
+  .detail-items {
+    margin-top: 10px;
+  }
+
+  .detail-items > div {
+    padding: 7px 6px;
+  }
+
+  .code-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .question-section {
+    padding-top: 16px;
+  }
+
+  .microphone-area {
+    min-height: 0;
+    padding: 10px;
+    gap: 6px;
+  }
+
+  /* Shrink the mic instead of squashing it: it is a flex item,
+     so without flex-shrink: 0 a short column flattens it into
+     an oval. */
+  .main-mic {
+    width: 84px;
+    height: 84px;
+    flex-shrink: 0;
+    font-size: 36px;
+  }
+
+  .microphone-area strong {
+    margin-top: 8px;
+    font-size: 15px;
   }
 }
 

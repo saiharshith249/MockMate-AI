@@ -288,6 +288,23 @@
   text-decoration: underline;
 }
 
+/* Button that looks like the switch link (used by the
+   already-signed-in notice's Log out action). */
+.auth-link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  color: #c084fc;
+  font-weight: 600;
+}
+
+.auth-link-button:hover {
+  text-decoration: underline;
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 860px) {

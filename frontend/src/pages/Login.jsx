@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
@@ -6,7 +6,7 @@ import "./Login.css";
 
 function Login() {
   const navigate = useNavigate();
-  const { session } = useAuth();
+  const { session, signOut } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -14,12 +14,9 @@ function Login() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Already logged in: go straight to the dashboard.
-  useEffect(() => {
-    if (session) {
-      navigate("/dashboard", { replace: true });
-    }
-  }, [session, navigate]);
+  // NOTE: a signed-in visitor is NOT silently bounced to the
+  // dashboard any more — the form below shows an "already signed
+  // in" card instead, so Log in never looks broken.
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -117,7 +114,37 @@ function Login() {
             Log in to continue your interview prep.
           </p>
 
-          <form onSubmit={handleLogin} className="auth-form">
+          {session ? (
+            <>
+              <p className="auth-message" role="status">
+                You&apos;re already signed in as{" "}
+                {session.user?.email || "your account"}.
+              </p>
+
+              <button
+                type="button"
+                className="auth-submit"
+                onClick={() => navigate("/dashboard")}
+              >
+                Continue to dashboard
+              </button>
+
+              <p className="auth-switch">
+                Want a different account?{" "}
+                <button
+                  type="button"
+                  className="auth-link-button"
+                  onClick={async () => {
+                    await signOut();
+                  }}
+                >
+                  Log out
+                </button>
+              </p>
+            </>
+          ) : (
+            <>
+            <form onSubmit={handleLogin} className="auth-form">
             <label className="auth-field">
               <span>Email</span>
               <input
@@ -153,12 +180,14 @@ function Login() {
             >
               {loading ? "Logging in..." : "Log in"}
             </button>
-          </form>
+            </form>
 
-          <p className="auth-switch">
-            New to MockMate AI?{" "}
-            <Link to="/register">Create an account</Link>
-          </p>
+            <p className="auth-switch">
+              New to MockMate AI?{" "}
+              <Link to="/register">Create an account</Link>
+            </p>
+            </>
+          )}
         </div>
       </main>
     </div>

@@ -1800,7 +1800,11 @@ button {
    INTERVIEW
 ===================================================== */
 
-.interview-details {
+/* Scoped to the dashboard: the bare .interview-details selector
+   leaked into the interview room (same class name, one bundled
+   CSS file) and pushed the room's middle card down 30px so its
+   content spilled out of the box. */
+.dashboard-main .interview-details {
   margin-top: 30px;
 }
 

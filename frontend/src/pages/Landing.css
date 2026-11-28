@@ -122,6 +122,22 @@
   gap: 12px;
 }
 
+/* Signed-in email shown in the nav so it is obvious the visitor
+   already has a session (and why Log in is not offered). */
+.landing-user-chip {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
 /* ---------- Buttons ---------- */
 
 .landing-btn {

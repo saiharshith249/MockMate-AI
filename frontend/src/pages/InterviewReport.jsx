@@ -107,6 +107,29 @@ function InterviewReport() {
   const nlpOf = (evaluation) =>
     evaluation?.nlp || evaluation?.nlp_analysis || evaluation || {};
 
+  // Category scores are 0-10, but the evaluator sometimes returns
+  // 0-100 values (e.g. 82.5) — that is how "82.5/10" appeared in
+  // the report cards. Anything above 10 is on the 0-100 scale and
+  // is divided by 10; the result is one decimal, clamped to 0-10.
+  // These two helpers MUST stay above their first use (the
+  // averages below): they are const arrow functions, so using
+  // them earlier throws "Cannot access before initialization"
+  // and the whole report renders blank.
+  const toTen = (value) => {
+    const score = Number(value);
+
+    if (Number.isNaN(score)) {
+      return 0;
+    }
+
+    const normalized = score > 10 ? score / 10 : score;
+
+    return Math.max(0, Math.min(10, Math.round(normalized * 10) / 10));
+  };
+
+  const toTenOrNull = (value) =>
+    value === null || value === undefined ? null : toTen(value);
+
   const avgNumber = (getValue) => {
     const values = evaluations
       .map(getValue)
@@ -242,25 +265,6 @@ function InterviewReport() {
 
     return Math.max(0, Math.min(100, score));
   };
-
-  // Category scores are 0-10, but the evaluator sometimes returns
-  // 0-100 values (e.g. 82.5) — that is how "82.5/10" appeared in
-  // the report cards. Anything above 10 is on the 0-100 scale and
-  // is divided by 10; the result is one decimal, clamped to 0-10.
-  const toTen = (value) => {
-    const score = Number(value);
-
-    if (Number.isNaN(score)) {
-      return 0;
-    }
-
-    const normalized = score > 10 ? score / 10 : score;
-
-    return Math.max(0, Math.min(10, Math.round(normalized * 10) / 10));
-  };
-
-  const toTenOrNull = (value) =>
-    value === null || value === undefined ? null : toTen(value);
 
   const average = (key) => {
     if (evaluations.length === 0) {
