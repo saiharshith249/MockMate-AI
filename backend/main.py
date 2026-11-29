@@ -318,6 +318,9 @@ async def analyze_resume_endpoint(
             "file_name": file.filename,
             "ats_score": ats_score,
             "analysis": analysis,
+            "analysis_mode": analysis_result.get(
+                "analysis_mode", "keyword_fallback"
+            ),
             "database_updated": True
         }
 

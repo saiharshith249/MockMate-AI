@@ -82,6 +82,7 @@ function Dashboard() {
   const [resumeMessage, setResumeMessage] = useState("");
   const [atsScore, setAtsScore] = useState(null);
   const [resumeAnalysis, setResumeAnalysis] = useState("");
+  const [analysisMode, setAnalysisMode] = useState(null);
 
   const handleResumeUpload = async (event) => {
     try {
@@ -94,6 +95,7 @@ function Dashboard() {
       setResumeMessage("");
       setAtsScore(null);
       setResumeAnalysis("");
+      setAnalysisMode(null);
 
       if (file.type !== "application/pdf") {
         setResumeMessage("Please upload a PDF resume.");
@@ -218,6 +220,10 @@ function Dashboard() {
 
       setResumeAnalysis(
         response.data.analysis || ""
+      );
+
+      setAnalysisMode(
+        response.data.analysis_mode || null
       );
 
       setResumeMessage(
@@ -836,6 +842,12 @@ function Dashboard() {
               </div>
 
             </div>
+
+            {analysisMode === "keyword_fallback" && (
+              <p style={{ margin: "0 0 12px", fontSize: "13px", color: "var(--text-muted)" }}>
+                Estimated score from a keyword check, not AI analysis.
+              </p>
+            )}
 
             <div className="ats-analysis-grid">
 

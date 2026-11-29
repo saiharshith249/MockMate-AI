@@ -73,6 +73,7 @@ function Resume() {
   const [resumeMessage, setResumeMessage] = useState("");
   const [atsScore, setAtsScore] = useState(null);
   const [resumeAnalysis, setResumeAnalysis] = useState("");
+  const [analysisMode, setAnalysisMode] = useState(null);
   const [pastResumes, setPastResumes] = useState([]);
   const [selectedPastId, setSelectedPastId] = useState(null);
 
@@ -108,6 +109,7 @@ function Resume() {
     setResumeMessage("");
     setAtsScore(null);
     setResumeAnalysis("");
+    setAnalysisMode(null);
     setSelectedPastId(null);
 
     if (file.type !== "application/pdf") {
@@ -180,6 +182,7 @@ function Resume() {
       setResume(file);
       setAtsScore(response.data.ats_score);
       setResumeAnalysis(response.data.analysis || "");
+      setAnalysisMode(response.data.analysis_mode || null);
       setResumeMessage("Resume analysis completed successfully.");
       loadPastResumes();
     } catch (error) {
@@ -208,6 +211,11 @@ function Resume() {
     setResume({ name: item.file_name });
     setAtsScore(item.ats_score);
     setResumeAnalysis(item.ai_suggestions || "");
+    setAnalysisMode(
+      item.ai_suggestions?.includes("Keyword-based estimate")
+        ? "keyword_fallback"
+        : null
+    );
     setResumeMessage(
       item.ai_suggestions
         ? `Showing the saved analysis for ${item.file_name}.`
@@ -340,7 +348,14 @@ function Resume() {
                 </p>
               </div>
             ) : (
-              <ScoreRing score={atsScore} />
+              <>
+                <ScoreRing score={atsScore} />
+                {analysisMode === "keyword_fallback" && (
+                  <p className="resume-card-sub">
+                    Estimated score from a keyword check, not AI analysis.
+                  </p>
+                )}
+              </>
             )}
           </section>
         </div>
