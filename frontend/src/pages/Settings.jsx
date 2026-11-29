@@ -58,6 +58,69 @@ function Settings() {
     }
   };
 
+  // --- Change password ---
+  // Supabase has no "change password with old password" call, so
+  // the current password is verified by signing in with it first.
+  // A wrong current password stops here and nothing is changed.
+  const [oldPassword, setOldPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [pwSaving, setPwSaving] = useState(false);
+  const [pwMessage, setPwMessage] = useState("");
+
+  const changePassword = async () => {
+    if (!oldPassword || !newPassword || !confirmPassword) {
+      setPwMessage("Please fill in all three fields.");
+      return;
+    }
+    if (newPassword.length < 6) {
+      setPwMessage("The new password must be at least 6 characters.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPwMessage("The new passwords do not match.");
+      return;
+    }
+    if (newPassword === oldPassword) {
+      setPwMessage(
+        "The new password must be different from the current one."
+      );
+      return;
+    }
+    if (!user?.email) {
+      setPwMessage(
+        "Could not verify your account. Please sign in again."
+      );
+      return;
+    }
+    setPwSaving(true);
+    setPwMessage("");
+    try {
+      const { error: checkError } =
+        await supabase.auth.signInWithPassword({
+          email: user.email,
+          password: oldPassword,
+        });
+      if (checkError) {
+        setPwMessage("The current password you entered is incorrect.");
+        return;
+      }
+      const { error: updateError } = await supabase.auth.updateUser({
+        password: newPassword,
+      });
+      if (updateError) throw updateError;
+      setOldPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setPwMessage("Password changed. You stay signed in.");
+    } catch (error) {
+      console.error("Change password error:", error);
+      setPwMessage("Could not change the password. Please try again.");
+    } finally {
+      setPwSaving(false);
+    }
+  };
+
   // --- Notification preferences (stored on this device, read by
   // the notifications bell in the top bar) ---
   const [prefs, setPrefs] = useState(readPrefs);
@@ -175,6 +238,67 @@ function Settings() {
               <strong>{memberSince || "—"}</strong>
             </div>
           </div>
+        </section>
+
+        {/* Change password */}
+        <section className="settings-card">
+          <h2>Change password</h2>
+          <p className="settings-card-sub">
+            Enter your current password, then choose a new one. You stay
+            signed in.
+          </p>
+
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 12,
+              maxWidth: 420,
+            }}
+          >
+            <label className="settings-field">
+              <span>Current password</span>
+              <input
+                type="password"
+                value={oldPassword}
+                onChange={(e) => setOldPassword(e.target.value)}
+                autoComplete="current-password"
+              />
+            </label>
+            <label className="settings-field">
+              <span>New password</span>
+              <input
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                autoComplete="new-password"
+              />
+            </label>
+            <label className="settings-field">
+              <span>Confirm new password</span>
+              <input
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                autoComplete="new-password"
+              />
+            </label>
+            <div>
+              <button
+                type="button"
+                className="settings-save"
+                onClick={changePassword}
+                disabled={pwSaving}
+              >
+                {pwSaving ? "Changing…" : "Change password"}
+              </button>
+            </div>
+          </div>
+          {pwMessage && (
+            <p className="settings-note" role="status">
+              {pwMessage}
+            </p>
+          )}
         </section>
 
         {/* Appearance / theme */}
