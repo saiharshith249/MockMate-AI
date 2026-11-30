@@ -344,3 +344,27 @@ html[data-theme="light"] .job-chip.matched {
   border-color: rgba(11, 138, 95, 0.3);
   background: rgba(11, 138, 95, 0.08);
 }
+
+/* The selected domain chip is white text on a translucent
+   gradient — pale lavender on white in the light theme, so
+   the label vanishes. Give it the solid gradient. */
+html[data-theme="light"] .jobs-domain-chip.selected {
+  background: linear-gradient(135deg, #7c3aed, #c026d3);
+  color: #fff;
+}
+
+/* The error banner is light red text on a pale red wash —
+   unreadable on white. */
+html[data-theme="light"] .jobs-error {
+  color: #b91c1c;
+}
+
+html[data-theme="light"] .jobs-error button {
+  color: #fff;
+}
+
+/* The suitability note is pale yellow text on a pale yellow
+   wash — unreadable on white. */
+html[data-theme="light"] .jobs-note {
+  color: #92400e;
+}

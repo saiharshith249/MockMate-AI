@@ -307,7 +307,10 @@ body {
 
   font-weight: 900;
 
-  color: var(--text);
+  /* The circle's inner disc is always dark (#110a18), so the
+     number stays white in both themes instead of following
+     --text, which turns dark in the light theme and vanishes. */
+  color: #fff;
 }
 
 /* =========================================================
@@ -2614,7 +2617,12 @@ body {
   padding: 7px 9px;
   font-size: 10px;
   line-height: 1.35;
+}
 
+/* Clamp the suggestion body text, not the whole box:
+   clamping the box itself cut the feedback off after the
+   title and let the metrics row overlap the clipped line. */
+.suggestion p {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -2720,9 +2728,12 @@ body {
     overflow: hidden;
   }
 
-  .suggestion {
+  /* Clamp the suggestion body text, not the whole box:
+     clamping the box itself cut the feedback off after the
+     title and let the metrics row overlap the clipped line. */
+  .suggestion p {
     display: -webkit-box;
-    -webkit-line-clamp: 1;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
@@ -2972,4 +2983,94 @@ body {
     break-inside: avoid;
     box-shadow: none !important;
   }
+}
+
+/* =========================================================
+   LIGHT THEME — the report's headings and question-card text
+   were designed for a dark page, but the page background
+   goes light while the cards stay dark: headings sat on
+   white in near-white, and the question/answer text inside
+   the dark cards inherited the dark page text colour.
+   Verified against light-theme screenshots, 2026-11-30.
+   ========================================================= */
+
+/* "Interview Report" title: the white end of its gradient
+   vanished on white — start from dark instead. The clip
+   properties must be repeated here: the background shorthand
+   resets background-clip, which turned the title into a
+   solid gradient bar. */
+html[data-theme="light"] .report-header h1 {
+  background: linear-gradient(90deg, #211b35, #7c3aed 45%, #ec4899);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Section headings ("Skill-Gap Report", "Career / Job Role
+   Recommendations", "Performance Breakdown", ...) sit on the
+   light page background in near-white. */
+html[data-theme="light"] .section h2 {
+  color: #211b35;
+}
+
+html[data-theme="light"] .section-heading h2 {
+  color: #211b35;
+}
+
+/* Exception: the "What should you improve?" heading sits
+   inside the dark actionable-feedback card, so it stays
+   light even in the light theme. */
+html[data-theme="light"] .actionable-section .section-heading h2 {
+  color: #f6effb;
+}
+
+html[data-theme="light"] .actionable-section .section-heading p {
+  color: #8f8499;
+}
+
+html[data-theme="light"] .section-heading p {
+  color: #5d5468;
+}
+
+/* "Good" performance level sits on the dark overall card. */
+html[data-theme="light"] .performance-level {
+  color: #fff;
+}
+
+/* "Strengths" / "Areas to Improve" headings sit on the dark
+   green/red feedback cards. */
+html[data-theme="light"] .feedback-card h3 {
+  color: #fff;
+}
+
+/* Eye-contact verdict sits on the dark teal card. */
+html[data-theme="light"] .eye-contact-feedback strong {
+  color: #fff;
+}
+
+html[data-theme="light"] .eye-contact-feedback span {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* Question-card text has no colour rules of its own, so it
+   inherits the page text colour — dark in the light theme,
+   invisible on the dark cards. */
+html[data-theme="light"] .question-text span {
+  color: #c084fc;
+}
+
+html[data-theme="light"] .question-text h3 {
+  color: #f5effa;
+}
+
+html[data-theme="light"] .student-answer strong {
+  color: #e8e2eb;
+}
+
+html[data-theme="light"] .student-answer p {
+  color: #cfc6da;
+}
+
+html[data-theme="light"] .mini-metrics strong {
+  color: #f5effa;
 }

@@ -1076,3 +1076,28 @@
     align-items: flex-start;
   }
 }
+/* =========================================================
+   LIGHT THEME
+   ========================================================= */
+
+/* The intro heading sits on the page's dark gradient in both
+   themes, so it stays white instead of following --text-h,
+   which turns dark in the light theme and vanishes. */
+.check-intro h1 {
+  color: #fff;
+}
+
+/* The preview tips and interview summary are white cards in
+   the light theme, but their text inherits the page's
+   near-white colour — unreadable until darkened. */
+html[data-theme="light"] .preview-info-item strong {
+  color: #211b35;
+}
+
+html[data-theme="light"] .summary-title {
+  color: #5d5468;
+}
+
+html[data-theme="light"] .summary-row strong {
+  color: #211b35;
+}

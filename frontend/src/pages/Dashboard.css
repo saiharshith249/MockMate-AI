@@ -2693,3 +2693,123 @@ html[data-theme="light"] .upgrade-card h4 {
 html[data-theme="light"] .upgrade-card p {
   color: rgba(255, 255, 255, 0.75);
 }
+
+/* =========================================================
+   LIGHT THEME, continued — text that was designed for the
+   dark cards (near-white, pale pink) and turns invisible
+   once the cards go white. Verified against light-theme
+   screenshots of the dashboard, 2026-11-30.
+   ========================================================= */
+
+/* Stat numbers ("— /100", "0") were near-white. */
+html[data-theme="light"] .stat-value {
+  color: #211b35;
+}
+
+/* Card headings ("Optimize your resume", "Your next
+   interview", "Recent interviews") were near-white. */
+html[data-theme="light"] .section-heading h3 {
+  color: #211b35;
+}
+
+/* Pink accents on white cards: deepen to a readable pink. */
+html[data-theme="light"] .ready-badge {
+  color: #c026d3;
+}
+
+html[data-theme="light"] .card-top {
+  color: #c026d3;
+}
+
+html[data-theme="light"] .card-bottom strong {
+  color: #c026d3;
+}
+
+html[data-theme="light"] .upload-button {
+  color: #c026d3;
+}
+
+html[data-theme="light"] .small-start-button {
+  color: #c026d3;
+}
+
+html[data-theme="light"] .resume-message {
+  color: #c026d3;
+}
+
+/* Practice detail values (10 / 05:00 / Medium / HR + Technical)
+   were pale grey on white. */
+html[data-theme="light"] .dashboard-main .detail strong {
+  color: #211b35;
+}
+
+/* "AI-powered session" heading was pale grey on white. */
+html[data-theme="light"] .interview-tip strong {
+  color: #211b35;
+}
+
+/* "How it works" was mid-grey on white; its hover state was
+   white text on a pale pink wash — invisible. */
+html[data-theme="light"] .learn-button {
+  color: #4a4356;
+}
+
+html[data-theme="light"] .learn-button:hover {
+  color: #c026d3;
+}
+
+/* Sidebar items turn white on hover, but the light sidebar
+   is white — keep them dark. (The active item is already
+   purple in the light block above.) */
+html[data-theme="light"] .nav-item:hover {
+  color: #211b35;
+}
+
+html[data-theme="light"] .notification-button:hover {
+  color: #211b35;
+}
+
+/* Uploaded resume filename was near-white on a white card. */
+html[data-theme="light"] .resume-uploaded strong {
+  color: #211b35;
+}
+
+/* ATS score badge: white number on a translucent gradient
+   turns pale on white — give it the solid gradient so the
+   white number stays readable (same fix as the upgrade card). */
+html[data-theme="light"] .ats-score-badge {
+  background: linear-gradient(135deg, #7c3aed, #c026d3);
+}
+
+/* Resume analysis lists sit on a white card in light theme,
+   so their white text was invisible. */
+html[data-theme="light"] .analysis-box li {
+  color: #3d3648;
+}
+
+html[data-theme="light"] .analysis-box p {
+  color: #5d5468;
+}
+
+html[data-theme="light"] .strengths-box .analysis-title span {
+  color: #0d9e6e;
+}
+
+html[data-theme="light"] .weaknesses-box .analysis-title span {
+  color: #b45309;
+}
+
+html[data-theme="light"] .suggestions-box .analysis-title span {
+  color: #c026d3;
+}
+
+html[data-theme="light"] .full-analysis summary span {
+  color: #7c3aed;
+}
+
+/* Full-analysis code block: keep it a dark block in light
+   theme too, so its light text stays readable. */
+html[data-theme="light"] .full-analysis pre {
+  background: #211b35;
+  color: rgba(255, 255, 255, 0.85);
+}

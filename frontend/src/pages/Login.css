@@ -99,6 +99,10 @@
   font-weight: 800;
   letter-spacing: -0.8px;
   margin: 0 0 16px;
+  /* The brand panel is dark in both themes, so the heading
+     stays white here instead of following --text-h, which
+     turns dark in the light theme and vanishes on the panel. */
+  color: #fff;
 }
 
 .auth-gradient-text {
@@ -328,4 +332,13 @@
   .auth-brand-foot {
     display: none;
   }
+}
+
+/* =========================================================
+   LIGHT THEME — the "already signed in" notice is light red
+   text on a pale red wash, which is unreadable on white.
+   ========================================================= */
+
+html[data-theme="light"] .auth-message {
+  color: #b91c1c;
 }
