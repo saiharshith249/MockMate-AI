@@ -21,41 +21,126 @@ def _generic_questions(domain: str):
     """
 
     return [
-        f"Tell me about yourself and your experience with {domain}.",
-        f"What are the most important concepts you know in {domain}?",
-        f"Describe a project where you used {domain}.",
-        f"What is a common challenge developers face when working with {domain}?",
-        f"How would you debug a problem in a {domain} application?",
-        f"Explain one important concept in {domain} to a beginner.",
-        f"What best practices do you follow when developing with {domain}?",
-        f"Describe a difficult technical problem you solved using {domain}.",
-        f"If you joined a team working with {domain}, how would you contribute?",
-        f"Why do you think {domain} is useful in modern software development?",
+        f"Please tell me about yourself and your experience with {domain}.",
+        f"What are the important concepts you know in {domain}?",
+        f"Can you walk me through a project where you used {domain}?",
+        f"What is one common challenge developers face while working with {domain}, and how would you handle it?",
+        f"If your {domain} application is not working properly, how would you find out what is wrong?",
+        f"Could you please explain one important concept in {domain} to a beginner, in simple words?",
+        f"What are the good practices you follow while developing with {domain}?",
+        f"Tell me about a difficult technical problem you solved using {domain}. How did you approach it?",
+        f"If you join a team working with {domain}, how would you contribute in your first month?",
+        f"In your opinion, why is {domain} useful in modern software development?",
     ]
+
+
+def _take_from_set(domain, level, set_index, count, skip_opener):
+    """
+    Take `count` questions from one curated set, skipping its first
+    (HR opener) question when `skip_opener` is true. Every set's
+    first question is an opener, so only the warm-up segment keeps
+    it — later segments must not ask "tell me about yourself" again.
+    """
+    questions, _focus = get_question_set(
+        domain,
+        level,
+        set_index,
+    )
+
+    start = 1 if skip_opener else 0
+
+    return questions[start:start + count]
+
+
+def ramped_questions(domain, difficulty, set_index=None):
+    """
+    Build the 10 interview questions as a ramp: simple first,
+    harder as the interview goes on, ending at the selected
+    difficulty.
+
+    The three segments use the three curated sets in rotation
+    order (set s, then s+1, then s+2, modulo 3), so consecutive
+    interviews still differ even though every interview now draws
+    from all three sets:
+
+      * Warm-up — easy questions, including the HR opener.
+      * Middle — a step up.
+      * Peak — the selected difficulty, the hardest questions.
+
+    Segment sizes and tiers by selected difficulty:
+
+      Easy:   4 Easy + 3 Easy + 3 Easy   (foundations -> applied
+                                           -> deep dive)
+      Medium: 3 Easy + 3 Medium + 4 Medium
+      Hard:   3 Easy + 3 Medium + 4 Hard
+    """
+
+    level = str(difficulty or "Medium").strip().title()
+
+    if level not in ("Easy", "Medium", "Hard"):
+        level = "Medium"
+
+    base = int(set_index if set_index is not None else 0) % NUM_SETS
+
+    first = base
+    second = (base + 1) % NUM_SETS
+    third = (base + 2) % NUM_SETS
+
+    if level == "Easy":
+        plan = [
+            ("Easy", first, 4, False),
+            ("Easy", second, 3, True),
+            ("Easy", third, 3, True),
+        ]
+    elif level == "Medium":
+        plan = [
+            ("Easy", first, 3, False),
+            ("Medium", second, 3, True),
+            ("Medium", third, 4, True),
+        ]
+    else:  # Hard
+        plan = [
+            ("Easy", first, 3, False),
+            ("Medium", second, 3, True),
+            ("Hard", third, 4, True),
+        ]
+
+    questions = []
+
+    for tier, index, count, skip_opener in plan:
+        questions.extend(
+            _take_from_set(
+                domain,
+                tier,
+                index,
+                count,
+                skip_opener,
+            )
+        )
+
+    return questions
 
 
 def fallback_questions(domain: str, difficulty: str, set_index=None):
     """
-    Curated question set for this domain / difficulty / set.
+    Ramped curated question list for this domain / difficulty / set.
 
     Used when Groq is unavailable or returns too few questions.
     `set_index` defaults to 0; generate_interview_questions() passes
     the rotated set index it already resolved, so the fallback serves
-    the same set Groq was asked to generate for.
+    the same ramp Groq was asked to generate for.
     """
 
     try:
-        questions, _focus = get_question_set(
+        return ramped_questions(
             domain,
             difficulty,
             set_index if set_index is not None else 0,
         )
 
-        return questions
-
     except Exception as error:
         print(
-            "Curated question set unavailable, "
+            "Ramped question list unavailable, "
             "using generic questions:"
         )
 
@@ -74,6 +159,14 @@ def generate_interview_questions(
     Generate 10 HR + technical interview questions using Groq,
     steered onto one of the 3 curated question sets for this
     domain/difficulty so consecutive interviews do not repeat.
+
+    Two rules apply on every path (Groq or curated fallback):
+
+      * Indian English — questions are phrased the way an
+        interviewer in India would ask them.
+      * Easy to hard — the 10 questions ramp up: simple warm-up
+        questions first, then steadily harder, ending at the
+        selected difficulty.
 
     Rotation: unless an explicit `set_index` is given,
     question_rotation.next_set_index() cycles 0 -> 1 -> 2 -> 0 ...
@@ -161,6 +254,17 @@ and style of this set. Do NOT repeat any of them verbatim - write
 Requirements:
 
 - Include both HR and technical questions.
+- Ask the questions in Indian English — the polite, conversational
+  English used by interviewers in India. Use natural phrasing such
+  as "Please tell me about yourself", "Could you please explain ...",
+  "What is your understanding of ...", "Can you walk me through ...".
+  Keep the wording simple and clear for a college student in India.
+  Avoid American slang and overly formal corporate phrasing.
+- Order the 10 questions from easiest to hardest. Start with 2-3
+  simple warm-up questions, then make each next question a little
+  harder, and end with the most challenging question at the selected
+  difficulty. The difficulty must rise steadily through the
+  interview — never jump straight to hard questions.
 - Questions should be suitable for a college student.
 - Questions should match the selected domain.
 - Difficulty must match the requested level.
